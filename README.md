@@ -9,14 +9,14 @@
 | Skill | 版本 | 用途 |
 | --- | --- | --- |
 | `product-work-standards` | V1.0.0 | 区分个人标准、项目规范和当前任务要求，并路由到适用的专项 Skill |
-| `pm-execution-create-prd` | V1.0.0 | 创建、补写和评审可进入原型、研发与验收评审的中文功能型 PRD |
+| `pm-execution-create-prd` | V1.0.1 | 创建、补写和评审可进入原型、研发与验收评审的中文功能型 PRD |
 | `pm-execution-write-manual` | V1.0.0 | 为已上线功能撰写面向使用者的中文功能说明文档，以实际界面为事实源，只写主流程与字段用途 |
 | `pm-prototype-workflow` | V1.1.0 | 以 HTML 为设计源完成 UI、交互、状态覆盖和可编辑 Figma 原型交付 |
 | `pm-research-industry-market` | V1.0.0 | 按固定 11 章骨架产出带 SVG 图表的行业与市场调研报告，纯行业视角 |
 | `pm-research-tech-knowledge` | V1.1.0 | 按固定 8 章骨架产出技术知识调研报告，含技术总览海报首图与链路流程图 |
 | `pm-research-user-interview` | V1.0.0 | 按八节结构整理用户访谈大纲，覆盖目标、对象、方式、内容与终止条件 |
 | `pm-job-research` | V1.1.0 | 把产品经理岗位调研做成可筛选、可追溯的自包含 HTML 报告，含用户画像与能力版图 |
-| `pm-translation-copy` | V1.2.0 | 按 key、平台和语言检索翻译词条，安全复用 PRD 用户可见文案 |
+| `pm-translation-copy` | V1.2.1 | 按 key、平台和语言检索翻译词条，安全复用 PRD 用户可见文案 |
 | `prompt-writing` | V1.0.0 | 编写、润色和检查 IOT 业务提示词，并按已确认词汇库定义和校验控制/属性物模型标识符 |
 
 通用 Skills 按跨项目、可公开阅读和可独立安装的方式维护。`pm-research-*` 与 `pm-job-research` 为调研类 Skill，各自内置固定章节骨架与报告模板，产出走「先确认框架与来源，再出报告」的阶段门禁。`pm-translation-copy` 同时附带用户指定公开的翻译平台词条快照（当前为 2026-12-08 一份，旧快照可从前序提交中获取），安装后可离线检索。
