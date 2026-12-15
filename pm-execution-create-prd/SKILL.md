@@ -3,7 +3,7 @@ name: pm-execution-create-prd
 description: "按用户的个人产品标准创建、补写或评审中文功能需求文档（PRD），支持标准版与精简版两种输出档位，适用于平台、软件、IoT、AI、数据和业务系统需求。聚焦可进入产品、原型、研发和验收评审的落地需求，并统一处理按钮名称、操作文案和待确认语义；不负责产品战略或市场研究。"
 metadata:
   short-description: "创建标准版或精简版中文 PRD"
-  version: "V1.0"
+  version: "V1.0.0"
 ---
 
 # 个人 PRD 工作标准

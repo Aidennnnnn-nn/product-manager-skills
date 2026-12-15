@@ -1,6 +1,6 @@
 ---
 name: pm-job-research
-version: 1.1.0
+version: "V1.1.0"
 display_name: 岗位调研分析
 display_name_en: PM Job Market Research
 agent_created: true

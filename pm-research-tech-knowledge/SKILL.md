@@ -1,6 +1,6 @@
 ---
 name: pm-research-tech-knowledge
-version: 1.1.0
+version: "V1.1.0"
 display_name: 技术知识调研
 display_name_en: Technical Knowledge Research
 agent_created: true

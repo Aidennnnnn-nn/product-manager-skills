@@ -3,7 +3,7 @@ name: pm-translation-copy
 description: 从项目翻译平台词条目录中检索并复用 PRD 的用户可见文案，按 key、语言和适用平台选择准确词条；没有安全匹配时生成待新增翻译需求。适用于 PRD、原型说明、按钮文案、字段提示、状态反馈和通知文案。
 metadata:
   short-description: 项目翻译词条与产品文案复用
-  version: "V1.1"
+  version: "V1.2.0"
 ---
 
 # 项目翻译词条与产品文案规范

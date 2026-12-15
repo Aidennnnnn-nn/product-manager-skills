@@ -1,6 +1,6 @@
 ---
 name: pm-research-industry-market
-version: 1.0.0
+version: "V1.0.0"
 display_name: 行业和市场调研
 display_name_en: Industry and Market Research
 agent_created: true
