@@ -1,0 +1,63 @@
+{
+  "preset": "light-admin",
+  "version": "V1.0",
+  "css": {
+    "--la-width": "1440px",
+    "--la-height": "900px",
+    "--la-header": "49px",
+    "--la-sidebar": "240px",
+    "--la-collapsed": "60px",
+    "--la-tabs": "30px",
+    "--la-bg": "#f8f8f8",
+    "--la-paper": "#fff",
+    "--la-text": "#090e1d",
+    "--la-muted": "#8b8d98",
+    "--la-border": "#e4e4e4",
+    "--la-accent": "#ff3344",
+    "--la-selected": "#fff3f4",
+    "--la-success": "#00bb7e",
+    "--la-warning": "#efa500",
+    "--la-radius": "8px",
+    "--la-panel-radius": "12px",
+    "--la-control": "40px",
+    "--la-button": "36px",
+    "--la-font": "Poppins,\"PingFang SC\",\"Microsoft YaHei\",sans-serif"
+  },
+  "checks": [
+    {
+      "selector": ".la-header",
+      "property": "height",
+      "value": "49px"
+    },
+    {
+      "selector": ".app.la-app",
+      "property": "width",
+      "value": "1440px"
+    },
+    {
+      "selector": ".app.la-app",
+      "property": "height",
+      "value": "900px"
+    },
+    {
+      "selector": ".la-btn",
+      "property": "height",
+      "value": "36px"
+    },
+    {
+      "selector": ".la-btn",
+      "property": "borderRadius",
+      "value": "8px"
+    },
+    {
+      "selector": ".la-input",
+      "property": "height",
+      "value": "40px"
+    },
+    {
+      "selector": ".la-dialog",
+      "property": "width",
+      "value": "390px"
+    }
+  ]
+}

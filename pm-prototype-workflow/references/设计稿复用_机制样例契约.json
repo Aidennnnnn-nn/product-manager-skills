@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "path": "设计稿复用_机制样例.html",
+    "sha256": "a88d4b83771a14533cc809f1d54e06b8d18c410bc183da57c414117980fd41b0",
+    "confirmedOn": "2026-11-23",
+    "scope": "仅说明校验机制，不作为项目 UI 视觉确认稿"
+  },
+  "allowedSlots": [
+    {
+      "id": "sample-input",
+      "attributes": [
+        "placeholder",
+        "value"
+      ],
+      "reason": "机制样例允许替换字段文案和示例值"
+    },
+    {
+      "id": "sample-action",
+      "text": true,
+      "reason": "机制样例允许替换按钮文字"
+    }
+  ],
+  "requiredIds": [
+    "sample-frame",
+    "sample-input",
+    "sample-action"
+  ]
+}

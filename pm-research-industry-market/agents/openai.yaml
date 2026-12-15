@@ -1,0 +1,6 @@
+interface:
+  display_name: "行业和市场调研"
+  short_description: "按固定 11 章框架把行业和市场调研成带图表、可判断的报告"
+  default_prompt: "使用 $pm-research-industry-market 按固定 11 章框架调研目标行业：先输出章节/图表/来源清单待确认，再产出含结论先行、5 组术语与定义（缩写必给英文全称）、第 3 章 2 张 SVG 强制图表（全球主要区域分组柱状图 + 主要经济体水平条形图，规格见 skill）、多机构口径分离、来源与事实边界的报告。纯行业视角，禁止绑定单一企业。"
+policy:
+  allow_implicit_invocation: true

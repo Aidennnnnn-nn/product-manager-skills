@@ -23,6 +23,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { checkLightDocument } from './校验浅色后台.mjs';
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -43,11 +44,15 @@ const AS_JSON = args.includes('--json');
 const STRICT = args.includes('--strict');
 const REQUIRE_STYLE = args.includes('--require-style');
 const REQUIRE_COMPONENTS = args.includes('--require-components');
+const PRESET = flag('--preset', null);
+if(PRESET && PRESET !== 'light-admin') throw Error('未登记 preset '+PRESET);
+const LIGHT_STYLE = JSON.parse(await fs.readFile(new URL('../assets/浅色后台Token.json', import.meta.url), 'utf8'));
+const LIGHT_CONTRACT = JSON.parse(await fs.readFile(new URL('../assets/浅色后台组件契约.json', import.meta.url), 'utf8'));
 const PERSONAL_STYLE = JSON.parse(await fs.readFile(new URL('../assets/个人风格Token.json', import.meta.url), 'utf8'));
 const COMPONENT_CONTRACT = JSON.parse(await fs.readFile(new URL('../assets/个人风格组件契约.json', import.meta.url), 'utf8'));
 const ICON_MANIFEST = JSON.parse(await fs.readFile(new URL('../assets/icons.manifest.json', import.meta.url), 'utf8'));
 const ICON_NAMES = (ICON_MANIFEST.groups || []).flatMap((group) => (group.icons || []).map((icon) => icon.key));
-const files = args.filter((a, i) => !a.startsWith('--') && !['--app-width', '--modal-width'].includes(args[i - 1]));
+const files = args.filter((a, i) => !a.startsWith('--') && !['--app-width', '--modal-width', '--preset'].includes(args[i - 1]));
 
 if (!files.length) {
   console.error('用法：node audit.mjs <原型.html> [更多.html] [--app-width 1440] [--modal-width 960] [--strict] [--require-style] [--json]');
@@ -60,6 +65,7 @@ const INJECT = `
   function box(el) { var r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }
   var out = { view: [innerWidth, innerHeight], scenes: [], issues: [], dupIds: [] };
   const profile = document.documentElement.getAttribute('data-style-profile');
+  const light = document.documentElement.dataset.uiPreset === 'light-admin';
   const styleNode = document.querySelector('script#prototype-style[type="application/json"]');
   if (${REQUIRE_STYLE} || profile || styleNode) {
     out.styleProfile = profile;
@@ -77,7 +83,8 @@ const INJECT = `
       if (!Array.isArray(spec.lockedAreas) || !spec.lockedAreas.length) out.issues.push('风格清单缺少锁定范围 lockedAreas');
       if (!Array.isArray(spec.allowedChanges)) out.issues.push('风格清单缺少允许变化 allowedChanges');
       const personal = ${JSON.stringify(PERSONAL_STYLE)};
-      const expected = profile === 'personal' ? personal.css : spec.tokens;
+      const lightStyle = ${JSON.stringify(LIGHT_STYLE)};
+      const expected = light ? lightStyle.css : profile === 'personal' ? personal.css : spec.tokens;
       const isMap = expected && typeof expected === 'object' && !Array.isArray(expected);
       if (!isMap || !Object.keys(expected).length) out.issues.push('风格清单缺少锁定 Token');
       const scopes = [document.documentElement, ...document.querySelectorAll('.app')];
@@ -93,7 +100,7 @@ const INJECT = `
           }
         });
       });
-      const checks = profile === 'personal' ? personal.checks : spec.checks;
+      const checks = light ? lightStyle.checks : profile === 'personal' ? personal.checks : spec.checks;
       if (!Array.isArray(checks) || !checks.length) out.issues.push('风格清单缺少壳层或组件检查');
       if (Array.isArray(checks)) checks.forEach(function (check) {
         if (!check || typeof check.selector !== 'string' || typeof check.property !== 'string' || typeof check.value !== 'string') {
@@ -102,7 +109,7 @@ const INJECT = `
         let nodes;
         try { nodes = [...document.querySelectorAll(check.selector)]; }
         catch { out.issues.push('风格检查选择器无效 ' + check.selector); return; }
-        if (!nodes.length && profile === 'project') out.issues.push('锁定元素不存在 ' + check.selector);
+        if (!nodes.length && profile === 'project' && !light) out.issues.push('锁定元素不存在 ' + check.selector);
         nodes.forEach(function (node) {
           const probe = document.createElement('div');
           probe.style[check.property] = check.value;
@@ -121,8 +128,8 @@ const INJECT = `
       if (node.getAttribute('data-style-profile') !== profile) out.issues.push('同一 HTML 混用风格档案');
     });
   }
-  if (${REQUIRE_COMPONENTS} || profile === 'personal') {
-    const contract = ${JSON.stringify(COMPONENT_CONTRACT)};
+  if (${REQUIRE_COMPONENTS} || profile === 'personal' || light) {
+    const contract = light ? ${JSON.stringify(LIGHT_CONTRACT)} : ${JSON.stringify(COMPONENT_CONTRACT)};
     const components = contract.components || {};
     document.querySelectorAll('[data-component]').forEach(function (node) {
       const name = node.getAttribute('data-component');
@@ -137,11 +144,52 @@ const INJECT = `
     });
     if (profile === 'personal' && !document.querySelectorAll('[data-component]').length) out.issues.push('个人风格页面缺少 data-component 标记');
   }
+  if (light && window.__lightErrors?.length) out.issues.push('浅色后台运行错误：'+window.__lightErrors.join('; '));
+  if (light) {
+    const config = JSON.parse(document.getElementById('light-admin-data').textContent);
+    for (const header of document.querySelectorAll('[data-base-frame] .la-header')) {
+      const brand = header.querySelector('[data-slot=brand]');
+      const logo = brand?.querySelector('img');
+      if (config.brandLogo) {
+        if (logo?.getAttribute('src') !== config.brandLogo || logo?.alt !== config.brand) {
+          out.issues.push('顶栏品牌图形或替代文本与配置不符');
+        }
+      } else if (logo || brand?.textContent !== config.brand) {
+        out.issues.push('顶栏应显示配置中的品牌名称');
+      }
+      const avatar = header.querySelector('[data-tool=account]');
+      if (avatar?.textContent.trim() !== 'A') out.issues.push('顶栏缺少字母 A 头像');
+      if (avatar && header.getBoundingClientRect().width) {
+        const style = getComputedStyle(avatar);
+        if (box(avatar).join('x') !== '24x24' || style.color !== 'rgb(255, 255, 255)' ||
+            style.backgroundColor !== 'rgb(9, 14, 29)' || style.fontSize !== '12px' ||
+            style.fontWeight !== '600' || style.borderRadius !== '50%') {
+          out.issues.push('账号头像的尺寸、颜色或字形与框架规范不符');
+        }
+        if (logo && !logo.getBoundingClientRect().width) out.issues.push('品牌图形未显示');
+      }
+    }
+  }
+  if(light && document.documentElement.dataset.mode==='interactive'){
+    for(const frame of document.querySelectorAll('[data-base-frame]')){
+      if(!frame.getBoundingClientRect().width)continue;
+      const button=frame.querySelector('[data-action=collapse]'), sidebar=frame.querySelector('aside'), work=frame.querySelector('.la-main'), content=frame.querySelector('[data-slot=content]');
+      if(!button||!sidebar||!work||!content){out.issues.push('后台基础框架结构缺失');continue;}
+      const initial=frame.dataset.nav;
+      for(let step=0;step<2;step++){
+        button.click();const expanded=step===0?initial==='collapsed':initial==='expanded',width=expanded?240:60;
+        if(sidebar.offsetWidth!==width||Math.abs(work.getBoundingClientRect().left-frame.getBoundingClientRect().left-width)>1||button.getAttribute('aria-expanded')!==String(expanded)||content!==frame.querySelector('[data-slot=content]'))out.issues.push('侧栏收放未移动工作区或重建了内容区');
+      }
+    }
+  }
+  if (light) document.querySelectorAll('img').forEach(function (img) {
+    if (!img.complete || img.naturalWidth === 0) out.issues.push('浅色后台图片未加载：'+(img.alt || img.closest('[data-icon]')?.getAttribute('data-icon') || '未命名图片'));
+  });
   var seen = {};
   document.querySelectorAll('[id]').forEach(function (el) {
     if (seen[el.id]) out.dupIds.push(el.id); else seen[el.id] = 1;
   });
-  if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) {
+  if (!(light && document.documentElement.dataset.mode === 'static') && document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) {
     out.issues.push('页面横向溢出 ' + document.documentElement.scrollWidth + '>' + document.documentElement.clientWidth);
   }
   const external = [...document.querySelectorAll('script[src],link[href],img[src],source[src],use[href],use')]
@@ -206,6 +254,8 @@ function findChrome() {
 
 async function auditFile(file) {
   const html = await fs.readFile(file, 'utf8');
+  const lockedIssues = checkLightDocument(html, PRESET === 'light-admin');
+  if(lockedIssues.length) return {file:path.basename(file),preset:PRESET,issues:lockedIssues};
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'proto-audit-'));
   const target = path.join(tmp, 'check.html');
   await fs.writeFile(target, html.replace('</body>', INJECT + '\n</body>'), 'utf8');

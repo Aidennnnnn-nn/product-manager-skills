@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<!--
+================================================================================
+技术总览海报 · 通用模板（16:9 单页 / HTML 排版 → 浏览器渲染为 PNG）
+--------------------------------------------------------------------------------
+权威副本
+  本文件是唯一权威版本，随 pm-research-tech-knowledge skill 分发。
+  执行技术调研时必须复制本文件改内容，不得自拟版式、不得改用其他绘图库。
+  目标效果见同目录 技术总览海报模板_参考示例.png（HPLC 成品，3840×2160）。
+  知识库 04_方法论与判断规则/ 下的同名文件仅供浏览，两者不一致时以本文件为准。
+--------------------------------------------------------------------------------
+什么时候用
+  技术调研报告首图、"一图看懂某技术"、方案汇报的开篇总览。
+  一个信息密度高、但必须 30 秒内看懂的版面：定性 → 链路 → 机制 → 指标 → 约束 → 能力 → 结论。
+
+为什么用 HTML 而不是绘图库
+  matplotlib / 画图工具做不出这种层次（渐变标题块、压边、插画、深色结论条）。
+  CSS 绝对定位 + 浏览器渲染是唯一稳定的方式，而且源文件可读、可被后续 Agent 直接复用。
+
+输出规格
+  画布 1920 × 1080；渲染时 2 倍缩放 → 3840 × 2160 PNG。
+  渲染命令（macOS / Chrome，--no-sandbox 必须带，否则 headless 初始化失败）：
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+    --force-device-scale-factor=2 --window-size=1920,1080 \
+    --screenshot=输出.png "file:///绝对路径/技术总览海报模板.html"
+
+填写顺序（按此顺序改，最省事）
+  1. 页眉：.title / .subtitle / .formula 三行——先把"是什么、凭什么、等于什么"说清
+  2. 区1：三张设备卡 + 中间信道框 + 边界说明——讲清"数据从哪来、经什么、到哪去"
+  3. 区2：六个步骤卡——讲清"机制怎么发生"，每步一句话、关键词加 <b>
+  4. 区3：四个 KPI + 一条对比条——给量化锚点，必须和正文数字一致
+  5. 区4 / 区5：两组各四条要点——约束/组网、以及"所以能干什么"
+  6. 结论条：一句话收口，只留一个 em 高亮短语
+  7. 改完先看 §已知坑，再渲染
+
+命名与配套
+  源文件与 PNG 同名同基（如 技术总览海报.html / 技术总览海报.png），放同一目录。
+  正文用 ![[技术总览海报.png]] 引用（Obsidian 不能内联渲染 HTML），源文件在正文以 [[ ]] 链接备注。
+
+色板（:root 变量；换技术只换文字、通常无需换色）
+  --navy #073b75 主结构   --blue #0b5bb3 介质/信道   --green #0b7a42 终端/能力
+  --orange #c8491a 处理链 --purple #60449a 组网/约束  --line #bdd4ec 描边
+
+栅格（绝对坐标，改前先算总宽）
+  页眉 0–158 ｜ 区1 168–436 ｜ 区2 436–676 ｜ 区3–5 700–960 ｜ 结论 984–1080（h96）
+  三栏 x = 30 / 660 / 1290，各 w600；区1 设备卡 top208 h132
+
+已知坑
+  1. 绝对定位必须相对 .canvas 写绝对坐标，写进子容器会按子容器计算而重叠。
+  2. .dev 内部三行曾用 flex 导致压字，已改绝对定位，勿改回。
+  3. 区2 六卡：6×282 + 5×18 = 1782，内容区上限 1800；加卡须重算宽度。
+  4. 卡间 18px 放不下箭头，顺序靠编号徽标 + 等距表达。
+  5. 文字改长优先折行（<br/>），不要动几何，避免牵一发动全身。
+================================================================================
+-->
+<head>
+<meta charset="utf-8" />
+<title>〔技术名称〕技术原理总览</title>
+<style>
+  :root{
+    --navy:#073b75; --blue:#0b5bb3; --green:#0b7a42; --orange:#c8491a;
+    --purple:#60449a; --red:#c0392b;
+    --line:#bdd4ec; --text:#082a54; --muted:#577088;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:#eaf2f9; color:var(--text);
+    font-family:"Source Han Sans CN","Source Han Sans SC","PingFang SC","Hiragino Sans GB",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .canvas{
+    position:relative; width:1920px; height:1080px; overflow:hidden;
+    background:linear-gradient(180deg,#fbfdff 0%,#f6fbff 55%,#eef6fd 100%);
+  }
+  .header{
+    position:absolute; left:0; right:0; top:0; height:158px;
+    border-bottom:2px solid var(--line);
+    background:linear-gradient(180deg,#ffffff 0%,#f8fcff 100%);
+  }
+  /* 标题三层：标题 / 副标题（可分色）/ 公式胶囊 */
+  .title{
+    position:absolute; top:20px; left:320px; right:320px; text-align:center;
+    font-size:41px; line-height:1.06; font-weight:900; letter-spacing:.5px; color:#071b51;
+  }
+  .subtitle{
+    position:absolute; top:76px; left:300px; right:300px; text-align:center;
+    font-size:19.5px; line-height:1.2; font-weight:800; white-space:nowrap; color:#2a4a70;
+  }
+  .subtitle .b{color:var(--blue);} .subtitle .g{color:var(--green);} .subtitle .r{color:var(--orange);}
+  .formula{
+    position:absolute; top:112px; left:50%; transform:translateX(-50%);
+    height:34px; padding:0 22px; display:flex; align-items:center; gap:9px;
+    background:#fff; border:2px solid #8ab8e5; border-radius:10px;
+    font-size:16.5px; font-weight:900; white-space:nowrap; color:#0a2c5c;
+  }
+  .formula .sign{color:#7a8fa5; font-weight:700;}
+  .formula .blue{color:var(--blue);} .formula .orange{color:var(--orange);}
+
+  .card{
+    position:absolute; border:1.5px solid var(--line); border-radius:14px;
+    background:#fff; box-shadow:0 3px 10px rgba(9,60,110,.06);
+  }
+  /* 分区标题块：左边界与卡片对齐，上移 16px 压住卡片上沿 */
+  .sec{
+    position:absolute; height:32px; line-height:32px; padding:0 15px;
+    border-radius:9px; color:#fff; font-size:17.5px; font-weight:900;
+    letter-spacing:.3px; z-index:9; box-shadow:0 3px 8px rgba(9,60,110,.16);
+  }
+  .sec.navy{background:linear-gradient(135deg,#0a4a8c,#07325f);}
+  .sec.orange{background:linear-gradient(135deg,#dd5a24,#b23f11);}
+  .sec.blue{background:linear-gradient(135deg,#1470cc,#0a4a8f);}
+  .sec.purple{background:linear-gradient(135deg,#6f51aa,#4c3480);}
+  .sec.green{background:linear-gradient(135deg,#118a4b,#0a5f34);}
+
+  /* ---------- 区1 设备卡：内部全绝对定位 ---------- */
+  .dev{
+    position:absolute; top:208px; height:132px; border-radius:12px;
+    border:1.8px solid; text-align:center;
+  }
+  .dev .n{position:absolute; top:14px; left:0; right:0; font-size:20px; font-weight:900; letter-spacing:1px;}
+  .dev .d{position:absolute; top:50px; left:18px; right:18px; font-size:12.6px; color:#4c6379; line-height:1.55; font-weight:700;}
+  .dev .tag{
+    position:absolute; bottom:13px; left:50%; transform:translateX(-50%);
+    font-size:10.8px; font-weight:800; padding:1px 10px; border-radius:20px; white-space:nowrap;
+    background:#fff; border:1px solid;
+  }
+  .src{left:58px; width:292px; background:linear-gradient(180deg,#eef6ff,#e2effe); border-color:#5b9ada;}
+  .src .n{color:#0a4a8f;} .src .tag{color:#0a4a8f; border-color:#8fbfe8;}
+  .hub{left:548px; width:296px; background:linear-gradient(180deg,#f6f2fd,#eee7fa); border-color:#9b83cf;}
+  .hub .n{color:#4a3480;} .hub .tag{color:#4a3480; border-color:#b8a6dd;}
+  .dst{left:1280px; width:574px; background:linear-gradient(180deg,#effaf4,#e3f5eb); border-color:#63b98b;}
+  .dst .n{color:#0a5f34;}
+
+  /* 信道标注（放在箭头上方或下方，按空白处选） */
+  .lt{position:absolute; text-align:center;}
+  .lt .t{font-size:15.5px; font-weight:900;}
+  .lt .s{font-size:11.5px; color:#6b8199; font-weight:700; margin-top:3px;}
+
+  /* 本地信道框：虚线 + 双向箭头 + 叠加波形（波形由底部 JS 绘制） */
+  .chan{
+    position:absolute; left:850px; top:208px; width:424px; height:132px;
+    border:1.6px dashed #5b9ada; border-radius:10px;
+    background:linear-gradient(180deg,#f3faff,#e9f4fe);
+  }
+  .chan .h{position:absolute; left:14px; top:9px; font-size:13.4px; font-weight:900; color:#0a4a8f;}
+  .chan .s{position:absolute; left:14px; top:30px; font-size:11.2px; font-weight:700; color:#5a7590;}
+
+  /* 边界/前提说明条 */
+  .note{
+    position:absolute; left:58px; top:360px; width:1810px; font-size:13px; color:#7a4a1a; font-weight:700;
+    display:flex; align-items:center; gap:9px;
+  }
+  .note .badge{
+    flex:0 0 auto; background:#fdf0dd; border:1px solid #e6b878; color:#8a4d0d;
+    font-size:11.5px; font-weight:900; padding:1px 9px; border-radius:6px;
+  }
+
+  /* ---------- 区2 流程步骤卡 ---------- */
+  .step{
+    position:absolute; top:470px; height:140px; width:282px; border-radius:12px;
+    background:linear-gradient(180deg,#fff9f2,#fdf1e2); border:1.6px solid #eab27c;
+  }
+  .step .no{
+    position:absolute; left:14px; top:14px; width:30px; height:30px; border-radius:9px;
+    background:linear-gradient(135deg,#e0602a,#b8430f); color:#fff;
+    font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center;
+  }
+  .step .h{position:absolute; left:52px; top:17px; right:12px; font-size:15.5px; font-weight:900; color:#7a3708;}
+  .step .p{position:absolute; left:14px; top:58px; right:14px; font-size:12.4px; line-height:1.62; color:#5d4733; font-weight:600;}
+  .step .p b{color:#a8400c; font-weight:900;}
+
+  /* ---------- 区3–5 ---------- */
+  .kpi{
+    position:absolute; width:252px; height:70px; border-radius:10px;
+    background:linear-gradient(180deg,#f5faff,#e9f4ff); border:1.4px solid #a8cbec;
+    padding:8px 13px;
+  }
+  .kpi .k{font-size:11.8px; color:#5a7590; font-weight:800;}
+  .kpi .v{font-size:18.5px; font-weight:900; color:#0a4a8f; line-height:1.4;}
+  .kpi .u{font-size:11px; color:#6b8199; font-weight:700; margin-top:-1px;}
+  .vs{
+    position:absolute; left:50px; top:898px; width:560px;
+    border-radius:9px; background:#fff5e8; border:1.3px dashed #e0a962; padding:7px 12px;
+    font-size:12.2px; line-height:1.5; color:#8a4d0d; font-weight:700;
+  }
+  .vs b{color:#b8430f;}
+
+  .row{position:absolute; display:flex; gap:9px; align-items:flex-start;}
+  .row .dot{width:9px; height:9px; border-radius:50%; margin-top:5px; flex:0 0 auto;}
+  .row .tx{font-size:13.2px; line-height:1.5; color:#26425e; font-weight:600;}
+  .row .tx b{font-weight:900;}
+
+  /* ---------- 底部结论条 ---------- */
+  .concl{
+    position:absolute; left:0; right:0; bottom:0; height:96px;
+    background:linear-gradient(100deg,#07305e 0%,#0a4a8c 52%,#0d6ab8 100%);
+    display:flex; align-items:center; padding:0 34px; gap:16px;
+  }
+  .concl .lb{
+    flex:0 0 auto; background:rgba(255,255,255,.16); border:1.4px solid rgba(255,255,255,.5);
+    color:#fff; font-size:14px; font-weight:900; padding:5px 13px; border-radius:8px; letter-spacing:1.5px;
+  }
+  .concl .tx{color:#fff; font-size:16px; font-weight:800; line-height:1.5; max-width:1460px;}
+  .concl .tx em{font-style:normal; color:#ffd88a; font-weight:900;}
+  .concl .sig{
+    margin-left:auto; flex:0 0 auto; display:flex; align-items:center; gap:9px;
+    color:#cfe4fb; font-size:12.2px; font-weight:800;
+  }
+  /* 署名徽标：自适应胶囊，避免占位符过长时竖排折行；正式稿建议只填 1 个字 */
+  .concl .sig .b{
+    min-width:34px; height:34px; padding:0 9px; border-radius:17px; white-space:nowrap;
+    background:rgba(255,255,255,.14);
+    border:1.5px solid rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center;
+    font-size:15px; font-weight:900; color:#fff;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="header"></div>
+
+  <!-- 页眉插画：左右各一，与本技术场景相关即可；不用则整块删除，标题区自动留白 -->
+  <svg style="position:absolute; left:10px; top:4px;" width="300" height="150" viewBox="0 0 300 150">
+    <path d="M52 144 L52 28" stroke="#8aa4ba" stroke-width="7"/>
+    <path d="M20 30 L96 30" stroke="#7d97ae" stroke-width="5"/>
+    <g fill="#a6bfd2" stroke="#718da5" stroke-width="1.2">
+      <rect x="26" y="20" width="6" height="11" rx="1"/><rect x="46" y="20" width="6" height="11" rx="1"/>
+      <rect x="66" y="20" width="6" height="11" rx="1"/><rect x="86" y="20" width="6" height="11" rx="1"/>
+    </g>
+    <rect x="74" y="44" width="42" height="52" rx="3" fill="#cdddea" stroke="#6d8aa3" stroke-width="2"/>
+    <g stroke="#94afc4" stroke-width="1.5"><path d="M82 50 L82 90"/><path d="M91 50 L91 90"/><path d="M100 50 L100 90"/><path d="M109 50 L109 90"/></g>
+    <path d="M116 72 C152 94 182 98 220 100" stroke="#6d8aa3" stroke-width="2.4" fill="none"/>
+    <rect x="220" y="76" width="60" height="48" rx="4" fill="#eaf3fb" stroke="#0b5bb3" stroke-width="2"/>
+    <rect x="228" y="84" width="44" height="19" rx="2" fill="#d7e9f8" stroke="#7fb0da" stroke-width="1.2"/>
+    <path d="M230 95 L234 95 L236 89 L240 100 L244 92 L248 95 L268 95" stroke="#0b5bb3" stroke-width="1.5" fill="none"/>
+  </svg>
+
+  <svg style="position:absolute; right:12px; top:6px;" width="314" height="146" viewBox="0 0 314 146">
+    <rect x="56" y="68" width="142" height="70" fill="#eef5fa" stroke="#4f6a83" stroke-width="2"/>
+    <polygon points="40,70 127,28 214,70" fill="#c7d7e3" stroke="#4f6a83" stroke-width="2"/>
+    <g transform="translate(72,42) rotate(-13)">
+      <rect x="0" y="0" width="106" height="34" fill="#1b66ad" stroke="#0e3f79" stroke-width="2"/>
+      <g stroke="#a8d1f3" stroke-width="1.1">
+        <path d="M26 0 L26 34"/><path d="M53 0 L53 34"/><path d="M80 0 L80 34"/><path d="M0 17 L106 17"/>
+      </g>
+    </g>
+    <rect x="124" y="94" width="28" height="44" fill="#8a6a4d" stroke="#6d5137" stroke-width="1.5"/>
+    <rect x="222" y="70" width="52" height="68" rx="4" fill="#e6f0f7" stroke="#4f6a83" stroke-width="2"/>
+    <g fill="#8fb6d6" stroke="#4f6a83" stroke-width="1.1">
+      <rect x="230" y="77" width="36" height="14" rx="2"/><rect x="230" y="95" width="36" height="14" rx="2"/>
+      <rect x="230" y="113" width="36" height="12" rx="2"/>
+    </g>
+  </svg>
+
+  <!-- 1/3 页眉三层：标题 / 副标题（可用 .b .g .r 分色）/ 公式胶囊 -->
+  <div class="title">〔技术名称〕技术原理总览</div>
+  <div class="subtitle">
+    〔数据/能量〕在<span class="g">〔起点〕</span>产生 → 经<span class="r">〔变换或调制〕</span> → 沿<span class="b">〔传输介质〕</span>送达〔终点〕
+  </div>
+  <div class="formula">
+    <span>〔技术名〕</span><span class="sign">=</span><span>〔基础载体〕</span><span class="sign">＋</span>
+    <span class="orange">〔核心技术参数〕</span><span class="sign">＋</span><span class="blue">〔关键机制〕</span>
+  </div>
+
+  <!-- ============ 区1 一条链路、两段信道 ============ -->
+  <div class="card" style="left:20px; top:168px; width:1880px; height:268px;"></div>
+  <div class="sec navy" style="left:42px; top:152px;">1 ｜ 一条链路、两段信道：〔本地段走什么〕，〔远程段走什么〕</div>
+
+  <div class="dev src">
+    <div class="n">〔起点侧〕</div>
+    <div class="d">〔做什么〕<br/>〔再一行〕</div>
+    <div class="tag">〔角色定位〕</div>
+  </div>
+
+  <!-- 远程/上游信道：虚线 + 双向箭头 + 信号弧；标签在箭头上方 -->
+  <svg style="position:absolute; left:362px; top:270px;" width="176" height="46" viewBox="0 0 176 46">
+    <path d="M8 23 L158 23" stroke="#7d97ae" stroke-width="2" stroke-dasharray="7 5"/>
+    <polygon points="168,23 154,17 154,29" fill="#8ea7bd"/>
+    <polygon points="8,23 22,17 22,29" fill="#8ea7bd"/>
+    <g stroke="#5a7590" stroke-width="1.7" fill="none">
+      <path d="M62 18 q6 -12 12 0"/><path d="M78 18 q6 -18 12 0" opacity=".7"/><path d="M94 18 q6 -24 12 0" opacity=".45"/>
+    </g>
+  </svg>
+  <div class="lt" style="left:356px; top:214px; width:188px;">
+    <div class="t" style="color:#33608f;">〔远程信道〕</div>
+    <div class="s">远程信道 · 唯一新建线路</div>
+  </div>
+
+  <div class="dev hub">
+    <div class="n">〔中枢设备〕</div>
+    <div class="d">〔核心部件〕<br/>〔三件事，用 · 分隔〕</div>
+    <div class="tag">〔角色定位〕</div>
+  </div>
+
+  <!-- 本地/介质信道：虚线框 + 双侧箭头 + 叠加波形（波形由底部 JS 生成，勿删） -->
+  <div class="chan">
+    <div class="h">〔频段/参数〕 · 复用〔介质〕</div>
+    <div class="s">〔一句机理：新信号如何与原有物理量共存〕</div>
+    <svg style="position:absolute; left:8px; bottom:4px;" width="408" height="60" viewBox="0 0 408 60">
+      <path d="M4 14 L404 14" stroke="#9dc4e6" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <polygon points="400,14 386,9 386,19" fill="#3d80c0"/>
+      <polygon points="8,14 22,9 22,19" fill="#3d80c0"/>
+      <path d="M0 40 L408 40" stroke="#cfdfec" stroke-width="1"/>
+      <path id="wave" d="" stroke="#0b5bb3" stroke-width="2.4" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="dev dst">
+    <div class="n">〔终端 1 … N〕</div>
+    <div class="d">〔终端内装什么〕<br/>〔采集什么 · 怎么送出〕</div>
+  </div>
+
+  <div class="note">
+    <span class="badge">边界</span>
+    <span>〔能力边界：这种技术在什么范围内有效、在哪里止步，一句说透〕</span>
+  </div>
+
+  <!-- ============ 区2 机制怎么发生（固定 6 步；少于 6 步则删卡并重算宽度） ============ -->
+  <div class="card" style="left:20px; top:436px; width:1880px; height:240px;"></div>
+  <div class="sec orange" style="left:42px; top:420px;">2 ｜ 〔机制〕怎么发生：从〔输入〕到〔上线/生效〕的六个动作</div>
+
+  <div class="step" style="left:58px;">
+    <div class="no">1</div><div class="h">〔步骤一〕</div>
+    <div class="p">〔一句话说明，≤28 字〕<b>〔关键词〕</b></div>
+  </div>
+  <div class="step" style="left:358px;">
+    <div class="no">2</div><div class="h">〔步骤二〕</div>
+    <div class="p">〔一句话说明〕<b>〔关键词〕</b></div>
+  </div>
+  <div class="step" style="left:658px;">
+    <div class="no">3</div><div class="h">〔步骤三〕</div>
+    <div class="p">〔一句话说明〕<b>〔关键词〕</b></div>
+  </div>
+  <div class="step" style="left:958px;">
+    <div class="no">4</div><div class="h">〔步骤四〕</div>
+    <div class="p">〔一句话说明〕<b>〔关键词〕</b></div>
+  </div>
+  <div class="step" style="left:1258px;">
+    <div class="no">5</div><div class="h">〔步骤五〕</div>
+    <div class="p">〔一句话说明〕<b>〔关键词〕</b></div>
+  </div>
+  <div class="step" style="left:1558px;">
+    <div class="no">6</div><div class="h">〔步骤六〕</div>
+    <div class="p">〔一句话说明〕<b>〔关键词〕</b></div>
+  </div>
+
+  <div style="position:absolute; left:58px; top:626px; width:1800px; font-size:12.8px; color:#6b8199; font-weight:700;">
+    〔反向/对称说明：接收侧或反过程如何把信号还原；参数是否自适应〕
+  </div>
+
+  <!-- ============ 区3 关键指标 ============ -->
+  <div class="card" style="left:30px; top:700px; width:600px; height:260px;"></div>
+  <div class="sec blue" style="left:30px; top:684px;">3 ｜ 关键指标</div>
+  <div class="kpi" style="left:50px; top:734px;"><div class="k">〔指标一〕</div><div class="v">〔数值 + 单位〕</div></div>
+  <div class="kpi" style="left:318px; top:734px;"><div class="k">〔指标二〕</div><div class="v">〔数值 + 单位〕</div></div>
+  <div class="kpi" style="left:50px; top:816px;"><div class="k">〔指标三〕</div><div class="v">〔数值〕</div><div class="u">〔换算说明〕</div></div>
+  <div class="kpi" style="left:318px; top:816px;"><div class="k">〔指标四〕</div><div class="v" style="font-size:17.5px;">〔数值范围〕</div></div>
+  <div class="vs">
+    <b>对比〔上一代/替代方案〕：</b>〔旧参数〕→〔撑不住什么〕，这正是〔本技术〕换代的动因。
+  </div>
+
+  <!-- ============ 区4 约束 / 组网 ============ -->
+  <div class="card" style="left:660px; top:700px; width:600px; height:260px;"></div>
+  <div class="sec purple" style="left:660px; top:684px;">4 ｜ 〔约束/组网〕：怎么保证连通或可用</div>
+  <div class="row" style="left:678px; top:734px; width:560px;"><div class="dot" style="background:#60449a;"></div>
+    <div class="tx"><b>〔要点一标题〕</b>：〔说明，一行内〕</div></div>
+  <div class="row" style="left:678px; top:788px; width:560px;"><div class="dot" style="background:#60449a;"></div>
+    <div class="tx"><b>〔要点二标题〕</b>：〔说明〕</div></div>
+  <div class="row" style="left:678px; top:842px; width:560px;"><div class="dot" style="background:#60449a;"></div>
+    <div class="tx"><b>〔要点三标题〕</b>：〔说明〕</div></div>
+  <div class="row" style="left:678px; top:896px; width:560px;"><div class="dot" style="background:#60449a;"></div>
+    <div class="tx"><b>〔要点四标题〕</b>：〔说明〕</div></div>
+
+  <!-- ============ 区5 能力 ============ -->
+  <div class="card" style="left:1290px; top:700px; width:600px; height:260px;"></div>
+  <div class="sec green" style="left:1290px; top:684px;">5 ｜ 能干什么：〔上一代〕做不到的〔N〕件事</div>
+  <div class="row" style="left:1308px; top:734px; width:560px;"><div class="dot" style="background:#0b7a42;"></div>
+    <div class="tx"><b>〔能力一〕</b>：〔业务价值，一行内〕</div></div>
+  <div class="row" style="left:1308px; top:788px; width:560px;"><div class="dot" style="background:#0b7a42;"></div>
+    <div class="tx"><b>〔能力二〕</b>：〔价值〕</div></div>
+  <div class="row" style="left:1308px; top:842px; width:560px;"><div class="dot" style="background:#0b7a42;"></div>
+    <div class="tx"><b>〔能力三〕</b>：〔价值〕</div></div>
+  <div class="row" style="left:1308px; top:896px; width:560px;"><div class="dot" style="background:#0b7a42;"></div>
+    <div class="tx"><b>〔能力四〕</b>：〔价值〕</div></div>
+
+  <!-- ============ 结论条：一句话收口，只留一个 em 高亮 ============ -->
+  <div class="concl">
+    <div class="lb">结 论</div>
+    <div class="tx">〔本质判断：一句话说清这项技术到底解决了什么，以及它的天花板在哪，中间用一个 <em>高亮短语</em> 锚定记忆点。〕</div>
+    <div class="sig"><div class="b">〔首字〕</div><span>〔报告名〕 · 〔年月〕</span></div>
+  </div>
+
+</div>
+<script>
+  // 本地信道框内的叠加波形：无需改动，改画布尺寸时同步 chan 的 viewBox 即可
+  const w = document.getElementById('wave');
+  const cy = 40, amp = 11;
+  let d = `M26 ${cy}`;
+  for (let i = 1; i <= 30; i++) {
+    const x = 26 + i * 12;
+    const y = cy + (i % 2 ? -amp : amp);
+    d += ` Q ${x - 6} ${y} ${x} ${cy}`;
+  }
+  w.setAttribute('d', d);
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  g.setAttribute('d', 'M8 40 Q 24 20 40 40 T 72 40 T 104 40 T 136 40 T 168 40 T 200 40 T 232 40 T 264 40 T 296 40 T 328 40 T 360 40 T 392 40');
+  g.setAttribute('stroke', '#c3d8e9'); g.setAttribute('stroke-width', '2.6'); g.setAttribute('fill', 'none');
+  w.parentNode.insertBefore(g, w);
+</script>
+</body>
+</html>

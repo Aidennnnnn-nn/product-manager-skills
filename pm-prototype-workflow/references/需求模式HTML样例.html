@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN" data-reading-mode="requirements" data-sample-only="true">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>需求模式 · 评审层机制样例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#222b39;font:14px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #8297b9;outline-offset:3px}[hidden]{display:none!important}.review-bar{background:#fff;border-bottom:1px solid #dce1e7;padding:20px 28px}.review-bar h1{margin:0;font-size:21px}.review-bar p{margin:4px 0 12px;color:#626d7c}.review-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.review-tools button,.locate,.scope-button{background:#fff;color:#293344;border:1px solid #cdd4df;border-radius:7px;padding:7px 12px}.review-tools button[aria-pressed=true],.scope-button[aria-current=page]{background:#222b39;color:#fff;border-color:#222b39}.review-tools input{border:1px solid #cdd4df;border-radius:7px;padding:7px 10px;min-width:200px}.review-layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;max-width:1480px;margin:24px auto;padding:0 28px}.review-layout.is-collapsed{grid-template-columns:minmax(0,1fr)}.review-canvas{min-width:0}.scene-card{background:#fff;border:1px solid #dce1e7;border-radius:12px;overflow:hidden;margin-bottom:22px}.scene-head{padding:14px 20px;border-bottom:1px solid #e6e9ee;display:flex;justify-content:space-between;align-items:center;gap:12px}.scene-head h2{margin:0;font-size:16px}.scene-head p{margin:2px 0 0;color:#687381;font-size:13px}.product-window{overflow-x:auto;padding:24px;background:#f8f9fb}.product-frame{border:0;display:block;width:620px;height:300px;background:#fff;margin:0 auto}.summary-panel{background:#fff;border:1px solid #dce1e7;border-radius:10px;padding:16px 20px;margin-bottom:20px}.summary-panel h2{font-size:15px;margin:0 0 6px}.summary-panel p{margin:0;color:#526074}.requirements-panel{align-self:start;min-width:0;background:#fff;border:1px solid #dce1e7;border-radius:12px;overflow:hidden;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}.panel-head{padding:18px 20px;border-bottom:1px solid #e6e9ee}.panel-head h2{font-size:17px;margin:0}.source-box{padding:14px 20px;background:#f8f9fb;font-size:12px;color:#526074;overflow-wrap:anywhere}.source-box dl{display:grid;grid-template-columns:70px minmax(0,1fr);margin:0;gap:4px 8px}.source-box dt{font-weight:600}.source-box dd{margin:0}.scope-tools{display:flex;gap:8px;padding:14px 20px;flex-wrap:wrap;border-bottom:1px solid #e6e9ee}.scope-button{font-size:12px;padding:5px 10px}.rule-group{padding:14px 20px;border-bottom:1px solid #e6e9ee}.rule-group summary{font-weight:650;cursor:pointer}.rule{padding:13px 0;border-bottom:1px dashed #e0e5eb;scroll-margin-top:12px}.rule:last-child{border-bottom:0}.rule h3{margin:0 0 5px;font-size:14px}.rule p{margin:5px 0}.rule .source{font-size:12px;color:#6b7684}.rule .tags{font-size:11px;color:#5a687b;display:block}.rule .locate{font-size:12px;padding:3px 9px;margin-top:6px}.rule.is-selected{background:#eef3fa;outline:2px solid #c8d4e7;outline-offset:5px}.review-footer{padding:0 28px 24px;max-width:1480px;margin:auto;color:#667284;font-size:12px}.status{min-height:24px;margin:8px 0 0;color:#576477}.empty{padding:20px;color:#7a5a24}.review-notice{background:#fff5df;border:1px solid #e6d2a6;color:#765b24;padding:8px 12px;border-radius:7px;margin:12px 0 0}.scene-card.is-located{outline:3px solid #8196b8;outline-offset:4px}.review-key{font-weight:500;font-size:12px;color:#697789}.mode-label{font-size:12px;background:#edf1f7;color:#425977;padding:3px 8px;border-radius:6px}@media(max-width:1050px){.review-layout{display:block;padding:0 16px}.requirements-panel{position:static;max-height:none;margin-top:20px}.review-bar{padding:18px 16px}.product-frame{margin:0}.review-footer{padding:0 16px 20px}}@media print{.review-tools,.scope-tools,.locate{display:none}.review-layout{display:block}.requirements-panel{position:static;max-height:none}.rule-group{break-inside:avoid}.review-bar{border:0}}
+</style>
+</head>
+<body>
+<header class="review-bar" data-review-layer>
+  <h1>需求模式 <span class="mode-label">通用机制样例</span></h1>
+  <p>演示前端、后端和测试如何结合页面读取需求。所有业务内容均为虚构样例，不属于项目规范。</p>
+  <div class="review-tools">
+    <button type="button" id="toggle-requirements" aria-expanded="true" aria-controls="requirements-panel screen-summary">收起需求说明</button>
+    <button type="button" id="show-all" aria-pressed="true">全部场景</button>
+    <button type="button" data-show-scene="scene-1a" aria-pressed="false">首次打开</button>
+    <button type="button" data-show-scene="scene-1b" aria-pressed="false">输入错误</button>
+    <label for="rule-search" class="review-key">查找需求</label>
+    <input id="rule-search" type="search" placeholder="字段、规则或验收内容">
+    <button type="button" id="clear-search">清空检索</button>
+  </div>
+  <p class="status" id="review-status" role="status" aria-live="polite">需求说明已展开；当前显示全部场景。</p>
+  <div class="review-notice">本文件只演示评审层，产品区域仅为中性占位。采用项目 UI 时保留确认稿原样，不套用本样例的产品样式。</div>
+</header>
+<main class="review-layout" id="review-layout">
+  <div class="review-canvas">
+    <section class="summary-panel" id="screen-summary" data-review-layer aria-labelledby="summary-title">
+      <h2 id="summary-title">本屏需求摘要</h2>
+      <p id="summary-text"></p>
+    </section>
+    <article class="scene-card" id="scene-1a">
+      <header class="scene-head"><div><h2>1a · 新增事项</h2><p>入口：示例事项列表；点击新增事项</p></div><button type="button" class="locate" data-read-scene="scene-1a">阅读本屏需求</button></header>
+      <div class="product-window"><iframe class="product-frame" title="新增事项默认态 · 产品占位" data-product-frame="scene-1a" sandbox="allow-same-origin"></iframe></div>
+    </article>
+    <article class="scene-card" id="scene-1b">
+      <header class="scene-head"><div><h2>1b · 名称未填写</h2><p>入口：新增事项；未填写名称便提交</p></div><button type="button" class="locate" data-read-scene="scene-1b">阅读本屏需求</button></header>
+      <div class="product-window"><iframe class="product-frame" title="名称未填写 · 产品占位" data-product-frame="scene-1b" sandbox="allow-same-origin"></iframe></div>
+    </article>
+  </div>
+  <aside class="requirements-panel" id="requirements-panel" data-review-layer aria-labelledby="requirements-title">
+    <div class="panel-head"><h2 id="requirements-title">需求详情</h2></div>
+    <div class="source-box"><dl id="source-details"></dl></div>
+    <nav class="scope-tools" aria-label="需求阅读范围">
+      <button type="button" class="scope-button" data-scope="all" aria-current="page">全部需求</button>
+      <button type="button" class="scope-button" data-scope="screen">本屏需求</button>
+      <button type="button" class="scope-button" data-scope="function">功能级说明</button>
+    </nav>
+    <div id="rules"></div>
+  </aside>
+</main>
+<footer class="review-footer">需求说明仅供评审阅读。示例按钮不执行保存、调用接口或产生真实业务数据；场景切换也不表示业务状态已执行。收起说明后，交付信息模式仍为需求版。</footer>
+<script type="application/json" id="requirements-data">
+{
+  "sampleOnly": true,
+  "readingMode": "requirements",
+  "source": {"title":"虚构 PRD · 示例事项", "version":"样例 V1.0", "stage":"机制演示，不是已确认需求", "revision":"demo-01", "syncStatus":"样例数据，无真实 PRD 核对", "verifiedAgainstRealPrd":false},
+  "scenes":[
+    {"id":"scene-1a","summary":"首次打开新增事项表单。示例要求名称必填；取消关闭表单，提交后的处理参见需求详情。","source":"示例 PRD 6.1","ruleIds":["demo-field","demo-submit","demo-cancel","demo-permission","demo-accept-default"]},
+    {"id":"scene-1b","summary":"示例中未填写名称便提交时，停留在表单，在名称下方显示错误；不创建事项。","source":"示例 PRD 6.1","ruleIds":["demo-field","demo-submit","demo-accept-error"]}
+  ],
+  "rules":[
+    {"id":"demo-field","group":"字段规则","title":"名称必填","body":"名称用于识别事项。初始为空；提交时不得为空；未填写则在字段下方提示“请填写名称”。","source":"示例 PRD · 字段定义","status":"虚构样例","audiences":["前端","后端","测试"],"scope":"screen","target":"field-name"},
+    {"id":"demo-submit","group":"动作与业务处理","title":"提交与输入错误","body":"提交时检查名称。检查不通过则保留表单并定位名称字段，不创建事项。填写有效后才允许后续处理；本样例没有实现保存或成功结果。","source":"示例 PRD · 提交规则","status":"虚构样例","audiences":["前端","后端","测试"],"scope":"screen","target":"submit-action"},
+    {"id":"demo-cancel","group":"动作与业务处理","title":"取消新增","body":"取消表示放弃当前未提交内容，关闭新增表单；本样例只展示按钮，不执行关闭。","source":"示例 PRD · 取消规则","status":"虚构样例","audiences":["前端","测试"],"scope":"screen","target":"cancel-action"},
+    {"id":"demo-permission","group":"权限与数据影响","title":"创建权限","body":"示例约定仅具有创建事项权限的用户可以进入本流程；服务端同样校验创建权限，不能只依靠入口显示。","source":"示例 PRD · 权限要求","status":"虚构样例","audiences":["前端","后端","测试"],"scope":"screen","target":null},
+    {"id":"demo-accept-default","group":"验收要求","title":"首次打开的预期","body":"前提：已获创建权限。操作：从列表进入新增。预期：名称为空且不显示字段错误，可阅读对应要求。","source":"示例 PRD · 验收示例一","status":"虚构样例","audiences":["前端","测试"],"scope":"screen","target":"field-name"},
+    {"id":"demo-accept-error","group":"验收要求","title":"名称为空的预期","body":"前提：名称为空。操作：提交。预期：名称下方显示“请填写名称”，停留在表单，不创建事项。","source":"示例 PRD · 验收示例二","status":"虚构样例","audiences":["前端","后端","测试"],"scope":"screen","target":"field-name"},
+    {"id":"demo-common","group":"共用规则","title":"相同规则引用同一处","body":"两个页面引用同一条名称规则，需求区按同一份数据渲染；修改依据时应统一刷新所有受影响场景，不分别手写两套规则。","source":"本样例机制说明","status":"样例机制","audiences":["前端","后端","测试"],"scope":"function","target":null},
+    {"id":"demo-gap","group":"待确认项","title":"成功结果与其他后台规则","body":"该机制样例不定义成功后的跳转、重名处理或通知规则。实际项目只能依据 PRD 补齐，不得从样例推定。","source":"本样例范围边界","status":"样例未定义","audiences":["前端","后端","测试"],"scope":"function","target":null}
+  ]
+}
+</script>
+<script>
+(()=>{
+  'use strict';
+  const data=JSON.parse(document.getElementById('requirements-data').textContent);
+  const state={scene:'scene-1a',scope:'all',query:'',visible:true};
+  const get=id=>document.getElementById(id);
+  const scenes=new Map(data.scenes.map(s=>[s.id,s]));
+  const rules=new Map(data.rules.map(r=>[r.id,r]));
+  const status=text=>{get('review-status').textContent=text;};
+  const errors=[];
+  data.scenes.forEach(s=>s.ruleIds.forEach(id=>{if(!rules.has(id))errors.push('需求条目不存在：'+id);}));
+  data.rules.forEach(r=>{if(!r.source||!r.status)errors.push('来源或状态缺失：'+r.id);});
+  if(errors.length)throw Error(errors.join('；'));
+  const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
+  const productDocument=error=>'<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><style>*{box-sizing:border-box}body{margin:0;background:white;color:#222b39;font:14px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}main{padding:24px 28px}h1{font-size:18px;margin:0 0 5px}.hint{font-size:12px;color:#75808c;margin:0 0 20px}label{display:block;font-weight:600;margin-bottom:6px}input{width:100%;height:40px;border:1px solid '+(error?'#b74646':'#cbd2dc')+';border-radius:7px;padding:0 12px;background:#fff;color:#333;font:inherit}.error{height:24px;color:#ad3333;font-size:12px;margin:4px 0 18px}.actions{display:flex;gap:10px;justify-content:flex-end}button{font:inherit;padding:7px 22px;border:1px solid #ccd3dd;border-radius:7px;background:#fff}.primary{background:#222b39;color:white;border-color:#222b39}.demo-focus{outline:3px solid #8297b9!important;outline-offset:4px}</style></head><body><main><h1>新增事项</h1><p class="hint">中性产品占位，仅演示说明层关联</p><label for="field-name">名称</label><input id="field-name" aria-label="名称" placeholder="请输入" readonly '+(error?'aria-invalid="true" aria-describedby="field-error"':'')+'><p class="error" id="field-error">'+(error?'请填写名称':'')+'</p><div class="actions"><button id="cancel-action" type="button">取消</button><button id="submit-action" type="button" class="primary">提交</button></div></main></bo'+'dy></html>';
+  document.querySelectorAll('[data-product-frame]').forEach(frame=>{frame.srcdoc=productDocument(frame.dataset.productFrame==='scene-1b');});
+  [['来源',data.source.title],['版本',data.source.version],['阶段',data.source.stage],['修订标识',data.source.revision],['同步状态',data.source.syncStatus]].forEach(([key,value])=>{get('source-details').append(node('dt',key),node('dd',value));});
+  function visibility(value){
+    state.visible=value;get('requirements-panel').hidden=!value;get('screen-summary').hidden=!value;
+    get('review-layout').classList.toggle('is-collapsed',!value);
+    get('toggle-requirements').setAttribute('aria-expanded',String(value));
+    get('toggle-requirements').textContent=value?'收起需求说明':'展开需求说明';
+    status(value?'需求说明已展开。':'需求说明已收起；交付模式仍为需求版。');
+  }
+  function locate(rule){
+    let scene=scenes.get(state.scene);
+    if(rule.scope!=='function'&&!scene.ruleIds.includes(rule.id))scene=data.scenes.find(s=>s.ruleIds.includes(rule.id));
+    if(!scene){status('未找到规则对应场景：'+rule.id);return;}
+    selectScene(scene.id,true);
+    const article=get(scene.id);article.classList.add('is-located');
+    article.scrollIntoView({behavior:'smooth',block:'center'});
+    document.querySelectorAll('.product-frame').forEach(f=>f.contentDocument?.querySelectorAll('.demo-focus').forEach(e=>e.classList.remove('demo-focus')));
+    const frame=article.querySelector('iframe');
+    if(rule.target){const target=frame.contentDocument?.getElementById(rule.target);if(!target){status('未找到规则目标：'+rule.target);return;}target.classList.add('demo-focus');}
+    status('已定位：'+scene.id+' · '+rule.title+(rule.target?'':'（场景级说明）'));
+  }
+  function render(){
+    const scene=scenes.get(state.scene);get('summary-text').textContent=scene.summary;
+    document.querySelectorAll('[data-scope]').forEach(b=>{if(b.dataset.scope===state.scope)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    let list=data.rules.filter(r=>state.scope==='function'?r.scope==='function':state.scope==='screen'?scene.ruleIds.includes(r.id):true);
+    const q=state.query.toLocaleLowerCase();
+    if(q)list=list.filter(r=>[r.title,r.body,r.source,r.status,...r.audiences].join(' ').toLocaleLowerCase().includes(q));
+    const box=get('rules');box.replaceChildren();
+    if(!list.length){box.append(node('p','没有匹配的需求，请更换关键词或清空检索。','empty'));return;}
+    const groups=new Map();
+    list.forEach(rule=>{
+      let group=groups.get(rule.group);if(!group){group=node('details',undefined,'rule-group');group.open=true;group.append(node('summary',rule.group));groups.set(rule.group,group);box.append(group);}
+      const item=node('section',undefined,'rule');item.id='rule-'+rule.id;item.dataset.ruleId=rule.id;
+      item.append(node('h3',rule.title),node('span',rule.audiences.join(' / ')+' · '+rule.status,'tags'),node('p',rule.body),node('p','来源：'+rule.source,'source'));
+      if(rule.scope==='screen'){const button=node('button','定位对应场景','locate');button.type='button';button.addEventListener('click',()=>locate(rule));item.append(button);}
+      group.append(item);
+    });
+  }
+  function selectScene(id,only){
+    if(!scenes.has(id)){status('场景不存在：'+id);return;}
+    state.scene=id;
+    document.querySelectorAll('.scene-card').forEach(n=>{n.hidden=only&&n.id!==id;n.classList.remove('is-located');});
+    document.querySelectorAll('[data-show-scene]').forEach(b=>b.setAttribute('aria-pressed',String(only&&b.dataset.showScene===id)));
+    get('show-all').setAttribute('aria-pressed',String(!only));render();
+  }
+  get('toggle-requirements').addEventListener('click',()=>visibility(!state.visible));
+  document.querySelectorAll('[data-show-scene]').forEach(b=>b.addEventListener('click',()=>{selectScene(b.dataset.showScene,true);status('已切换评审场景，未执行产品业务动作。');}));
+  get('show-all').addEventListener('click',()=>{selectScene(state.scene,false);status('当前显示全部场景。');});
+  document.querySelectorAll('[data-read-scene]').forEach(b=>b.addEventListener('click',()=>{state.scene=b.dataset.readScene;state.scope='screen';state.query='';get('rule-search').value='';visibility(true);render();status('正在阅读本屏需求：'+state.scene);}));
+  document.querySelectorAll('[data-scope]').forEach(b=>b.addEventListener('click',()=>{state.scope=b.dataset.scope;visibility(true);render();}));
+  get('rule-search').addEventListener('input',e=>{state.query=e.target.value;visibility(true);render();});
+  get('clear-search').addEventListener('click',()=>{state.query='';get('rule-search').value='';render();status('需求检索已清空。');});
+  render();
+  window.__requirementsSample={ready:true,ruleCount:data.rules.length,sceneCount:data.scenes.length,referenceErrors:errors};
+})();
+</script>
+</body>
+</html>

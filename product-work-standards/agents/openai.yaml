@@ -1,7 +1,7 @@
 interface:
   display_name: "个人产品工作标准"
-  short_description: "统一 PRD、原型和项目规则分层"
-  default_prompt: "使用 $product-work-standards 判断个人标准与项目规范，并路由到适用的 PRD 或原型 Skill。"
+  short_description: "统筹调研、需求清单、范围、PRD 与原型评审，按授权衔接研发验收"
+  default_prompt: "使用 $product-work-standards 核对项目规范、当前阶段与证据，按用户调研、需求清单、范围、产品方案和交付门禁推进本次产品工作。"
 
 policy:
   allow_implicit_invocation: true

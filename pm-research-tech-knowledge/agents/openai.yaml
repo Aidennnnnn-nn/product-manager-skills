@@ -1,0 +1,6 @@
+interface:
+  display_name: "技术知识调研"
+  short_description: "按固定 9 模块把技术知识调研成可判断、可复用的报告"
+  default_prompt: "使用 $pm-research-tech-knowledge 按 9 模块框架调研目标技术，产出含结论先行、定义边界、原理机制（涉及流程配 PNG 图）、落地启示与来源边界的报告。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,184 @@
+{
+  "preset": "light-admin",
+  "mode": "static",
+  "title": "成员管理标准原型",
+  "brand": "管理控制台",
+  "brandLogo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAxMjQgMjQiPjxnIGZpbGw9IiMwOTBlMWQiPjxyZWN0IHg9IjEiIHk9IjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjIwIiByeD0iMiIvPjxyZWN0IHg9IjExIiB5PSIyIiB3aWR0aD0iMTEiIGhlaWdodD0iOCIgcng9IjIiLz48cmVjdCB4PSIxMSIgeT0iMTIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMCIgcng9IjIiLz48L2c+PHRleHQgeD0iMzAiIHk9IjE4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzA5MGUxZCI+566h55CG5o6n5Yi25Y+wPC90ZXh0Pjwvc3ZnPg==",
+  "platform": "演示工作空间",
+  "navigation": [
+    {
+      "key": "user",
+      "label": "成员管理",
+      "go": "1a"
+    },
+    {
+      "key": "team",
+      "label": "组织管理"
+    },
+    {
+      "key": "platform",
+      "label": "平台管理"
+    },
+    {
+      "key": "resource",
+      "label": "资源管理"
+    },
+    {
+      "key": "permission",
+      "label": "权限管理"
+    }
+  ],
+  "initial": "1a",
+  "screens": [
+    {
+      "id": "1a",
+      "type": "table",
+      "title": "成员管理",
+      "entry": "菜单 / 成员管理",
+      "menu": "user",
+      "tabs": [
+        { "label": "成员管理", "current": true },
+        { "label": "角色权限", "closeMark": true }
+      ],
+      "filters": [
+        {
+          "label": "成员名称",
+          "column": 0,
+          "placeholder": "请输入"
+        },
+        {
+          "label": "状态",
+          "type": "select",
+          "column": 2,
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "全部"
+            },
+            {
+              "value": "启用",
+              "label": "启用"
+            },
+            {
+              "value": "停用",
+              "label": "停用"
+            }
+          ]
+        }
+      ],
+      "columns": [
+        "成员名称",
+        "所属组织",
+        "状态",
+        "创建时间"
+      ],
+      "rows": [
+        [
+          "示例成员一",
+          "示例组织",
+          {
+            "text": "启用",
+            "tone": "success"
+          },
+          "2026-01-01 10:00"
+        ],
+        [
+          "示例成员二",
+          "示例组织",
+          {
+            "text": "停用"
+          },
+          "2026-01-02 10:00"
+        ],
+        [
+          "示例成员三",
+          "示例组织",
+          {
+            "text": "启用",
+            "tone": "success"
+          },
+          "2026-01-03 10:00"
+        ]
+      ],
+      "rowActions": [
+        {
+          "type": "view"
+        },
+        {
+          "type": "edit"
+        },
+        {
+          "type": "delete",
+          "go": "1b"
+        },
+        {
+          "type": "reset-password"
+        }
+      ]
+    },
+    {
+      "id": "1b",
+      "type": "dialog",
+      "title": "确认删除",
+      "entry": "1a 成员管理 / 删除",
+      "message": "确认删除所选记录？",
+      "actions": [
+        {
+          "label": "取消",
+          "go": "1a"
+        },
+        {
+          "label": "确认",
+          "variant": "primary",
+          "go": "1c"
+        }
+      ]
+    },
+    {
+      "id": "1c",
+      "type": "toast",
+      "title": "操作成功反馈",
+      "entry": "1b 确认删除 / 确认",
+      "message": "操作成功",
+      "tone": "success",
+      "actions": [
+        {
+          "label": "返回列表",
+          "go": "1a"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "1a"
+    ],
+    [
+      "1b"
+    ],
+    [
+      "1c"
+    ]
+  ],
+  "flows": [
+    {
+      "from": [
+        "1a"
+      ],
+      "to": [
+        "1b"
+      ],
+      "label": "点击删除，打开确认框；取消返回 1a"
+    },
+    {
+      "from": [
+        "1b"
+      ],
+      "to": [
+        "1c"
+      ],
+      "label": "确认且业务操作成功后显示反馈；失败路径由业务 PRD 明确"
+    }
+  ]
+}

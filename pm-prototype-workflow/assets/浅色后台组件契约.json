@@ -1,0 +1,141 @@
+{
+  "preset": "light-admin",
+  "version": "V1.0",
+  "rule": "仅由标准生成器构建，禁止自定义结构、样式、图标及未登记变体。业务值不得包含HTML。",
+  "components": {
+    "shell": {
+      "selector": ".la-app",
+      "variants": [
+        "default"
+      ]
+    },
+    "button": {
+      "selector": ".la-btn",
+      "variants": [
+        "default",
+        "primary",
+        "danger",
+        "text"
+      ]
+    },
+    "icon-button": {
+      "selector": ".la-icon-btn",
+      "variants": [
+        "default",
+        "plain"
+      ]
+    },
+    "navigation": {
+      "selector": ".la-menu-item",
+      "variants": [
+        "default"
+      ]
+    },
+    "tab": {
+      "selector": ".la-tab",
+      "variants": [
+        "default"
+      ]
+    },
+    "input": {
+      "selector": "input.la-input",
+      "variants": [
+        "default"
+      ]
+    },
+    "textarea": {
+      "selector": "textarea.la-textarea",
+      "variants": [
+        "default"
+      ]
+    },
+    "combobox": {
+      "selector": "button[role=combobox].la-input",
+      "variants": [
+        "default"
+      ]
+    },
+    "option": {
+      "selector": "button.la-option",
+      "variants": [
+        "default"
+      ]
+    },
+    "checkbox": {
+      "selector": "input[type=checkbox]",
+      "variants": [
+        "default"
+      ]
+    },
+    "radio": {
+      "selector": "input[type=radio]",
+      "variants": [
+        "default"
+      ]
+    },
+    "switch": {
+      "selector": "button.la-switch",
+      "variants": [
+        "default"
+      ]
+    },
+    "table": {
+      "selector": "table.la-table",
+      "variants": [
+        "default"
+      ]
+    },
+    "status": {
+      "selector": ".la-status",
+      "variants": [
+        "default",
+        "success",
+        "warning",
+        "danger"
+      ]
+    },
+    "pagination": {
+      "selector": ".la-pagination",
+      "variants": [
+        "default"
+      ]
+    },
+    "page": {
+      "selector": "button.la-page",
+      "variants": [
+        "default"
+      ]
+    },
+    "dialog": {
+      "selector": ".la-dialog",
+      "variants": [
+        "default"
+      ]
+    },
+    "toast": {
+      "selector": ".la-toast",
+      "variants": [
+        "default",
+        "success",
+        "danger"
+      ]
+    },
+    "state": {
+      "selector": ".la-state",
+      "variants": [
+        "empty",
+        "loading",
+        "error",
+        "forbidden"
+      ]
+    }
+  },
+  "supportedScreens": [
+    "table",
+    "form",
+    "state",
+    "dialog",
+    "toast"
+  ],
+  "unsupported": "缺少组件或状态时列出缺口，确认扩展契约和样例后使用，不手写替代。"
+}

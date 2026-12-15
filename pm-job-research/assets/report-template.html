@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+  岗位调研报告 · 通用 HTML 模板（pm-job-research Skill 内置资产）
+================================================================================
+  使用规则（务必遵守）：
+  1. 本文件是"锁骨架 + 两槽位"结构。除 SLOT:DATA 与 SLOT:COPY 两个对象外，
+     其余一切（CSS、HTML 结构、渲染函数、脚本逻辑）均为【锁死区】，禁止修改。
+  2. 换岗位 / 换行业时，只允许替换：
+       · SLOT:DATA —— 岗位数据 JOBS、标签元信息 META、分类配色 TRK_CLS、
+                      数值配置 CFG、画像数据 salData / personas、分层规则 LAYERS
+       · SLOT:COPY —— 所有中文文案（标题、说明、口径、画像文字、结论、页尾）
+  3. 文案注入：HTML 里所有文案位均为带 id 的空占位，由 renderCopy() 从 COPY 注入。
+     不得在 HTML 里直接写死职能文案。
+  4. 佐证表口径文案支持占位符：{{HIGH_CUT}} {{BASE_HI}} {{BASE_EX}} {{N}} {{NMAX}}，
+     渲染时自动替换为真实统计值，不要在文案里手写这些数字。
+  5. 生成后必须验证：node --check + DOM 实跑断言（见 SKILL.md 验证清单）。
+================================================================================
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="docTitle">岗位调研报告</title>
+<style>
+:root{
+  --bg:#FBFAF7;--card:#FFFFFF;--border:#E9E6E0;--border-strong:#DDD8D0;
+  --text:#37352F;--text-2:#787774;--text-3:#9B9A97;
+  --accent:#2B9E7B;--accent-soft:#EAF3EF;--accent-2:#3B7DD8;--accent-2-soft:#EAF1FB;
+  --warn:#C77C2C;--warn-soft:#FAF0E4;--purple:#8B6FC0;--purple-soft:#F1ECF9;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 10px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased;padding-bottom:80px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header{padding:52px 0 30px;border-bottom:1px solid var(--border)}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-size:32px;line-height:1.3;letter-spacing:-.02em;margin-bottom:14px}
+.sub{font-size:15px;color:var(--text-2);max-width:760px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.meta span{font-size:12px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 13px;color:var(--text-2)}
+.meta b{color:var(--text);font-weight:600}
+nav{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;gap:6px;height:52px;align-items:center;overflow-x:auto}
+nav a{font-size:13px;color:var(--text-2);text-decoration:none;padding:8px 14px;border-radius:8px;white-space:nowrap;transition:.15s}
+nav a:hover{background:var(--accent-soft);color:var(--accent)}
+section{padding-top:52px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-no{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+h2{font-size:24px;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:26px;max-width:820px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.stat .n{font-size:27px;font-weight:700;letter-spacing:-.02em}
+.stat .l{font-size:12px;color:var(--text-2);margin-top:4px}
+.stat .d{font-size:11px;color:var(--text-3);margin-top:8px;line-height:1.5}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.panel-h{padding:16px 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:15px;display:flex;align-items:center;gap:9px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px;border-bottom:1px solid var(--border);align-items:center}
+.filters label{font-size:12px;color:var(--text-2);margin-right:2px}
+select{font-family:inherit;font-size:12px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;color:var(--text);cursor:pointer}
+/* 可搜索下拉 combo */
+.combo{position:relative;display:inline-block}
+.combo-input{font-family:inherit;font-size:12px;padding:6px 26px 6px 10px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;color:var(--text);cursor:text;width:132px;line-height:1.4}
+.combo-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.combo-input::placeholder{color:var(--text-3)}
+.combo-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--text-3);pointer-events:none}
+.combo-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:100%;max-width:230px;max-height:260px;overflow-y:auto;background:#fff;border:1px solid var(--border-strong);border-radius:8px;box-shadow:var(--shadow);padding:4px}
+.combo-menu.open{display:block}
+.combo-item{padding:7px 10px;border-radius:6px;font-size:12px;color:var(--text);cursor:pointer;white-space:nowrap;transition:background .1s}
+.combo-item:hover,.combo-item.active{background:var(--accent-soft);color:var(--accent)}
+.combo-empty{padding:8px 10px;font-size:12px;color:var(--text-3)}
+.count{margin-left:auto;font-size:12px;color:var(--text-3)}
+.tbl-wrap{overflow-x:auto;max-height:620px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+thead th{position:sticky;top:0;background:#F7F5F0;text-align:left;padding:11px 12px;font-weight:600;color:var(--text-2);border-bottom:1px solid var(--border);white-space:nowrap;z-index:2}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:#FAF9F6}
+tbody tr.open{background:var(--accent-soft)}
+td{padding:10px 12px;border-bottom:1px solid #F0EEE9;vertical-align:top}
+td.co{font-weight:600;max-width:150px}
+td.ttl{max-width:210px;color:var(--text)}
+.sal{font-weight:600;color:var(--warn);white-space:nowrap}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:5px;background:var(--accent-soft);color:var(--accent);margin:1px 3px 1px 0;white-space:nowrap}
+.trk{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:5px;white-space:nowrap}
+.t1{background:var(--accent-soft);color:var(--accent)}.t2{background:var(--accent-2-soft);color:var(--accent-2)}.t3{background:var(--warn-soft);color:var(--warn)}.t4{background:var(--purple-soft);color:var(--purple)}
+a.lnk{color:var(--accent-2);text-decoration:none;font-size:11.5px}
+a.lnk:hover{text-decoration:underline}
+.detail td{background:#FBF9F4;padding:0}
+.detail-inner{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.detail-inner h4{font-size:12px;color:var(--text-3);margin-bottom:6px;letter-spacing:.05em}
+.detail-inner p{font-size:12.5px;color:var(--text-2);line-height:1.7}
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:6px;background:#EEF1F4;color:var(--text-2);margin:2px 4px 2px 0}
+.conclusion{background:linear-gradient(135deg,#EAF3EF,#F4FAF7);border:1px solid #CFE8DD;border-left:4px solid var(--accent);border-radius:10px;padding:18px 22px;margin-bottom:24px;font-size:14.5px}
+.conclusion b{color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.persona{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.persona .ph{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.persona .ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff}
+.persona h3{font-size:15px}
+.persona .role{font-size:11.5px;color:var(--text-3)}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #EFEDE8}
+.kv:last-child{border:none}
+.kv .k{color:var(--text-2)}.kv .v{font-weight:600;text-align:right;max-width:62%}
+.bullets{margin-top:10px}
+.bullets li{font-size:12.5px;color:var(--text-2);padding:3px 0 3px 16px;position:relative;list-style:none}
+.bullets li:before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12px}
+.bar-row .bl{width:104px;color:var(--text-2);flex-shrink:0;text-align:right}
+.bar-track{flex:1;background:#F0EEE9;border-radius:5px;height:16px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#5DBE9C,#2B9E7B)}
+.bar-row .bv{width:34px;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
+.layer-block{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px 18px;box-shadow:var(--shadow)}
+.layer-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.layer-badge{font-size:11px;font-weight:700;color:#fff;padding:3px 9px;border-radius:5px}
+.layer-badge.b1{background:#2B9E7B}.layer-badge.b2{background:#3B7DD8}.layer-badge.b3{background:#8B6FC0}
+.layer-sub{font-size:11.5px;color:var(--text-3);font-weight:400}
+.bubble-zone{position:relative;width:100%;background:radial-gradient(circle at 50% 45%,#FFFFFF,#F7F5F0);border-radius:10px;overflow:hidden}
+.evi-tbl{width:100%;font-size:12px;border-collapse:collapse;margin-top:4px}
+.evi-tbl th{background:#F7F5F0;text-align:left;padding:8px 9px;font-weight:600;color:var(--text-2);border-bottom:1px solid var(--border);white-space:nowrap}
+.evi-tbl td{padding:7px 9px;border-bottom:1px solid #F0EEE9;vertical-align:middle;font-variant-numeric:tabular-nums}
+.evi-pos{color:#2B9E7B;font-weight:700}.evi-neg{color:#C0392B;font-weight:700}.evi-mid{color:#B8860B;font-weight:700}
+.evi-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.evi-badge.good{background:#EAF3EF;color:#2B9E7B}.evi-badge.mix{background:#FBF3E4;color:#9A6B15}.evi-badge.bad{background:#FBECEA;color:#B23A2E}
+.evi-name{font-weight:600}
+.bub{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;transform:translate(-50%,-50%);box-shadow:0 3px 12px rgba(0,0,0,.1);cursor:default;transition:transform .2s,box-shadow .2s;line-height:1.2}
+.bub:hover{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:10}
+.bub .bt{font-weight:700;padding:0 6px}
+.bub .bn{opacity:.9;font-size:11px;margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 4px;font-size:12px;color:var(--text-2)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.note{font-size:11.5px;color:var(--text-3);line-height:1.7;margin-top:12px}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-3);line-height:1.8}
+@media(max-width:820px){.cards,.grid3{grid-template-columns:repeat(2,1fr)}.grid2,.detail-inner{grid-template-columns:1fr}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker" id="kicker"></div>
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="meta" id="metaBox"></div>
+</header>
+</div>
+
+<nav><div class="wrap">
+  <a href="#s1">① 岗位清单</a>
+  <a href="#s2">② 目标用户画像</a>
+  <a href="#s3">③ 高价值能力版图</a>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ============ SECTION 1（结构锁死；文案由 renderCopy 注入） ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-no">01</span><h2>岗位清单</h2></div>
+  <p class="sec-desc" id="s1desc"></p>
+  <div class="conclusion" style="padding:12px 18px;font-size:13px;margin-bottom:20px" id="s1scope"></div>
+
+  <div class="cards">
+    <div class="stat"><div class="n" id="c1">—</div><div class="l" id="c1l"></div><div class="d" id="c1d"></div></div>
+    <div class="stat"><div class="n" id="c2">—</div><div class="l" id="c2l"></div><div class="d" id="c2d"></div></div>
+    <div class="stat"><div class="n" id="c3">—</div><div class="l" id="c3l"></div><div class="d" id="c3d"></div></div>
+    <div class="stat"><div class="n" id="c4">—</div><div class="l" id="c4l"></div><div class="d" id="c4d"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><span class="dot"></span><span id="tblPanelTitle"></span></div>
+    <div class="filters">
+      <label id="lbTrack"></label>
+      <div class="combo" id="wrapTrack">
+        <input type="text" class="combo-input" id="fTrackText" placeholder="全部（可搜索）" autocomplete="off">
+        <span class="combo-arrow">▼</span>
+        <div class="combo-menu" id="menuTrack"></div>
+        <select id="fTrack" hidden><option value="">全部</option></select>
+      </div>
+      <label id="lbLevel"></label><select id="fLevel"><option value="">全部</option></select>
+      <label id="lbCity"></label>
+      <div class="combo" id="wrapCity">
+        <input type="text" class="combo-input" id="fCityText" placeholder="全部（可搜索）" autocomplete="off">
+        <span class="combo-arrow">▼</span>
+        <div class="combo-menu" id="menuCity"></div>
+        <select id="fCity" hidden><option value="">全部</option></select>
+      </div>
+      <span class="count" id="tblCount"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2（结构锁死；文案由 renderCopy 注入） ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-no">02</span><h2>目标用户画像</h2></div>
+  <p class="sec-desc" id="s2desc"></p>
+
+  <div class="conclusion" id="personaConclusion"></div>
+
+  <div class="grid2" style="margin-bottom:18px">
+    <div class="panel" style="margin:0">
+      <div class="panel-h"><span class="dot"></span><span id="hardPanelTitle"></span></div>
+      <div style="padding:18px 20px" id="hardKv"></div>
+    </div>
+    <div class="panel" style="margin:0">
+      <div class="panel-h"><span class="dot"></span><span id="salPanelTitle"></span></div>
+      <div style="padding:18px 20px" id="salaryBars"></div>
+      <div class="note" id="salNote"></div>
+    </div>
+  </div>
+
+  <div class="grid3" id="personaCards"></div>
+
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-h"><span class="dot"></span><span id="geoPanelTitle"></span></div>
+    <div style="padding:18px 20px" class="grid2">
+      <div><div class="bullets" style="margin-top:0" id="geoLeft"></div></div>
+      <div><div class="bullets" style="margin-top:0" id="geoRight"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3（结构锁死；文案由 renderCopy 注入） ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-no">03</span><h2>高价值能力版图</h2></div>
+  <p class="sec-desc" id="s3desc"></p>
+
+  <div class="legend" id="legend"></div>
+  <div id="layers"></div>
+
+  <div class="note" id="layoutNote"></div>
+
+  <div class="panel" style="margin-top:22px">
+    <div class="panel-h"><span class="dot"></span><span id="eviPanelTitle"></span></div>
+    <div style="padding:18px 20px" id="bonusEvidence"></div>
+  </div>
+
+  <div class="panel" style="margin-top:22px">
+    <div class="panel-h"><span class="dot"></span><span id="abilityPanelTitle"></span></div>
+    <div style="padding:18px 20px" id="abilityTable"></div>
+  </div>
+
+  <div class="conclusion" style="margin-top:20px" id="finalConclusion"></div>
+</section>
+
+<footer id="footerBox"></footer>
+</div>
+
+<script>
+/* ============================================================================
+   SLOT:DATA  ★★★ 唯一允许替换的数据槽 ★★★
+   换岗位/换行业时替换本对象内的 6 个键；对象外的代码一个字都不要改。
+   —— JOBS：每条含 co/ttl/sal/exp/edu/city/plat/trk/lvl/url/intro/req/tags
+   —— META：标签 -> [域名, 颜色]；标签键必须是"前缀+能力词"（如 P需求分析/E储能系统），
+              首字母作域前缀；域名必须与 LAYERS.domains 完全一致（含标点空格）
+   —— TRK_CLS：分类名 -> t1/t2/t3/t4（表头分类配色，4 色循环即可）
+   —— CFG：salaryBand/geoKey/highCut/highLvl 等数值口径
+   —— salData / personas：画像数据（薪资阶梯、三类画像卡）
+   —— LAYERS：三层分桶规则 + 气泡区高度（label/sub 用文案，也放这里便于对齐域名）
+   ============================================================================ */
+const DATA = {
+  JOBS: [
+    {co:"示例公司A",ttl:"示例岗位（高级）",sal:"25-40K",exp:"5年",edu:"本科",city:"北京",plat:"示例招聘网",trk:"示例分类一",lvl:"高级",url:"https://example.com/job/1",intro:"这是示例岗位的职责摘要，替换为真实 JD 内容。",req:"这是示例岗位的要求摘要，替换为真实 JD 内容。",tags:["P需求分析","P跨部门协同","E行业知识","T数据分析","C客户沟通"]},
+    {co:"示例公司B",ttl:"示例岗位（专家）",sal:"35-55K",exp:"10年",edu:"本科",city:"上海",plat:"示例招聘网",trk:"示例分类二",lvl:"专家",url:"https://example.com/job/2",intro:"这是示例岗位的职责摘要，替换为真实 JD 内容。",req:"这是示例岗位的要求摘要，替换为真实 JD 内容。",tags:["P需求分析","E行业知识","E核心系统","T数据分析","C客户沟通","C项目推进"]},
+    {co:"示例公司C",ttl:"示例岗位（中级）",sal:"18-28K",exp:"3年",edu:"本科",city:"北京",plat:"示例招聘网",trk:"示例分类一",lvl:"中级",url:"https://example.com/job/3",intro:"这是示例岗位的职责摘要，替换为真实 JD 内容。",req:"这是示例岗位的要求摘要，替换为真实 JD 内容。",tags:["P需求分析","P跨部门协同","E行业知识","T工具链"]}
+  ],
+  META: {
+    "P需求分析":["通用方法","#2B9E7B"],"P跨部门协同":["通用方法","#2B9E7B"],
+    "E行业知识":["行业专业","#3B7DD8"],"E核心系统":["行业专业","#3B7DD8"],
+    "T数据分析":["技术数据","#8B6FC0"],"T工具链":["技术数据","#8B6FC0"],
+    "C客户沟通":["商业化协同","#C08A3E"],"C项目推进":["商业化协同","#C08A3E"]
+  },
+  TRK_CLS: {"示例分类一":"t1","示例分类二":"t2"},
+  CFG: {
+    salaryBand: "18–55K",
+    geoKey: "北京",
+    highCut: 35,
+    highLvl: "专家"
+  },
+  salData: [
+    ["中级(3-5年)","18–28K",45],
+    ["高级(5-10年)","25–40K",72],
+    ["专家(10年+)","35–55K",95]
+  ],
+  personas: [
+    {ic:"通",bg:"#3B7DD8",name:"示例画像一",role:"职责侧重 · 能力侧重",kv:[["核心战场","替换为该类岗位的主战场"],["硬门槛","替换为硬性要求"],["加分","替换为加分项"],["代表岗位","替换为真实公司/岗位"],["薪资带","18–40K"]],bul:["替换为典型工作内容一","替换为典型工作内容二","替换为典型工作内容三"]},
+    {ic:"专",bg:"#2B9E7B",name:"示例画像二",role:"职责侧重 · 能力侧重",kv:[["核心战场","替换为该类岗位的主战场"],["硬门槛","替换为硬性要求"],["加分","替换为加分项"],["代表岗位","替换为真实公司/岗位"],["薪资带","25–55K"]],bul:["替换为典型工作内容一","替换为典型工作内容二","替换为典型工作内容三"]},
+    {ic:"商",bg:"#C08A3E",name:"示例画像三",role:"职责侧重 · 能力侧重",kv:[["核心战场","替换为该类岗位的主战场"],["硬门槛","替换为硬性要求"],["加分","替换为加分项"],["代表岗位","替换为真实公司/岗位"],["薪资带","20–45K"]],bul:["替换为典型工作内容一","替换为典型工作内容二","替换为典型工作内容三"]}
+  ],
+  LAYERS: [
+    {label:"第一层 · 通用能力", sub:"跨行业通用的底层方法，是入行门槛（P 域）", domains:["通用方法"], box:"bubbleGen", h:320},
+    {label:"第二层 · 专业基础能力", sub:"本赛道的业务 Know-how，是进入本岗的基本盘（E 域）", domains:["行业专业"], box:"bubbleBase", h:300},
+    {label:"第三层 · 专业加分能力", sub:"新技术 / 商业化拉开差距的溢价项（T+C 域）", domains:["技术数据","商业化协同"], box:"bubblePlus", h:360}
+  ]
+};
+/* ============================================================================
+   SLOT:COPY  ★★★ 唯一允许替换的文案槽 ★★★
+   所有中文文案集中于此，由 renderCopy() 注入到 HTML 空占位。
+   佐证口径文案中的 {{HIGH_CUT}}/{{HIGH_LVL}}/{{BASE_HI}}/{{BASE_EX}}/{{N}}/{{NMAX}}
+   为占位符，渲染时自动替换为真实统计值，切勿手写数字。
+   ============================================================================ */
+const COPY = {
+  docTitle: "岗位调研报告",
+  kicker: "岗位调研 · 求职预研 · 20XX-XX",
+  h1: "示例岗位<br>调研报告",
+  sub: "替换为一段面向目标读者的调研目的说明，概述样本范围与三部分产出。",
+  meta: [["样本","— 条真实 JD"],["市场","中国大陆"],["平台","示例招聘平台"],["层级","中级 / 高级 / 专家"],["采集日期","20XX-XX-XX"]],
+  s1desc: "点击任意行展开岗位职责与要求的完整摘要。可用筛选器按分类、层级、城市定位；薪资为 JD 原始口径。所有条目均附来源平台与招聘链接，可追溯核验。",
+  s1scope: "口径：<b>替换为本次过滤口径</b>。采集后剔除不符合项，经去重现存 <b>N 条</b>，按公司与岗位去重。",
+  cards: [
+    ["有效岗位样本","公开 JD 已去重"],
+    ["主流薪资带（月薪）","集中区间，含年终约数"],
+    ["本科及以上占比","学历硬门槛参考"],
+    ["重点城市岗位占比","岗位聚集地"]
+  ],
+  tblPanelTitle: "真实岗位明细表",
+  lbTrack: "分类", lbLevel: "层级", lbCity: "城市",
+  thead: ["#","公司","岗位名称","分类","薪资","经验","学历","城市","来源","链接"],
+  s2desc: "由本次样本的硬性门槛与高频能力归纳，按典型落点分为三类画像。画像反映市场明示要求，可直接对照判断自身定位。",
+  personaConclusion: "<b>一句话画像：</b>替换为结论先行的一句话画像，概括经验、背景与核心能力组合。",
+  hardPanelTitle: "硬性门槛画像",
+  hardKv: [["学历要求","替换为学历要求"],["典型专业","替换为典型专业"],["经验区间","替换为经验区间"],["行业背景","替换为行业背景"],["核心方法","替换为通用方法要求"],["体系标准","替换为标准/合规要求"],["数据工具","替换为工具要求"]],
+  salPanelTitle: "薪资-经验阶梯（月薪估算）",
+  salNote: "口径：取各层级 JD 薪资区间中位，折算为月薪。年薪岗按 ÷12 折算。",
+  geoPanelTitle: "地域与分类分布信号",
+  geoLeft: ["<b>重点城市</b>替换为聚集地描述。","替换为第二聚集地描述。","替换为补充池描述。"],
+  geoRight: ["分类分布：<b>替换为分类频次排序</b>。","层级分布：替换为层级数量。","高频能力说明替换为能力特征。"],
+  s3desc: "按可迁移性分三层：<b>① 通用能力</b>——跨行业通用的底层方法，是入行门槛；<b>② 专业基础能力</b>——本赛道 Know-how，是进入本岗的基本盘；<b>③ 专业加分能力</b>——新技术与商业化溢价项。气泡越大 = 该能力出现频次越高，颜色区分能力域；气泡为真实计数驱动，悬停看占比。",
+  legend: [["#2B9E7B","通用方法"],["#3B7DD8","行业专业"],["#8B6FC0","技术 / 数据"],["#C08A3E","商业化 / 协同"]],
+  layoutNote: "布局算法：每层内按频次降序、从中心向外螺旋避碰放置；半径随频次单调递增。气泡数值来自岗位清单每条 JD 的能力标签累加；分层依据为可迁移性。",
+  eviPanelTitle: "第三层佐证：加分能力与高薪 / 高阶岗的正相关",
+  eviLead: "只看<b>正向关联</b>：统计\"带该能力的岗位\"中高薪/高阶占比，高于全体基线即为正向佐证。\"不带该能力\"不参与判断——它可能只是区域/赛道不同，不代表价值低。",
+  eviHiHead: "高薪岗占比",
+  eviHighHead: "高阶岗占比",
+  eviNote: "<b>口径：</b>{{N}} 条岗位全部有标薪 JD，月薪取区间中位 K；\"高薪\"线为月薪 ≥{{HIGH_CUT}}K，\"高阶层\"＝层级标注为 {{HIGH_LVL}}。全体基线：高薪率 {{BASE_HI}}%、高阶率 {{BASE_EX}}%。<br><b>只分析正相关：</b>占比＝\"带该能力的岗位中落在高薪/高阶层的比例\"，高于基线才记为正向信号。不对\"不带该能力\"作判断。<br><b>未体现说明：</b>占比未高于基线（灰色显示）仅表示本样本未体现正相关，\"高频\"与\"高薪\"是两个维度，不作负面解读。<br><b>局限：</b>标签为人工标注的\"明示要求\"，单标签样本偏小（n=1–{{NMAX}}），薪资受层级/赛道/城市混杂影响；为相关性观察，不构成因果结论。",
+  abilityPanelTitle: "能力分层结论（三层 · 通用 / 专业基础 / 专业加分）",
+  finalConclusion: "<b>结论：</b>替换为三层递进的能力结构叙事：①②层拿入场券、③层决定上限；并说明加分能力的正向佐证只做正相关、不对\"不带该能力\"作负面判断。",
+  footer: "<b>数据来源与口径说明</b><br>· 替换为来源平台与采集日期说明。<br>· 替换为过滤口径与薪资折算说明。<br>· 能力标签由报告依据 JD 文本人工标注并累加，反映\"明示要求\"频次，为真实统计结果而非严格抽样推断。<br>· 正相关佐证只统计\"带该能力的岗位\"占比是否高于基线，不对\"不带该能力\"作判断；为相关性观察而非因果结论。<br>· 本报告为求职预研底稿，岗位时效性以原链接为准。"
+};
+/* ==================== SLOT:END — 以下为锁死区，禁止修改 ==================== */
+
+/* ============ 渲染：静态文案注入（从 COPY） ============ */
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function setHtml(id,v){const e=document.getElementById(id);if(e)e.innerHTML=v;}
+function renderCopy(){
+  document.title=COPY.docTitle;
+  setText("kicker",COPY.kicker);
+  setHtml("h1",COPY.h1);
+  setText("sub",COPY.sub);
+  setHtml("metaBox",COPY.meta.map(m=>`<span>${m[0]} <b>${m[1]}</b></span>`).join(""));
+  setText("s1desc",COPY.s1desc);
+  setHtml("s1scope",COPY.s1scope);
+  COPY.cards.forEach((c,i)=>{setText("c"+(i+1)+"l",c[0]);setText("c"+(i+1)+"d",c[1]);});
+  setText("tblPanelTitle",COPY.tblPanelTitle);
+  setText("lbTrack",COPY.lbTrack);setText("lbLevel",COPY.lbLevel);setText("lbCity",COPY.lbCity);
+  setHtml("thead",COPY.thead.map(h=>`<th>${h}</th>`).join(""));
+  setText("s2desc",COPY.s2desc);
+  setHtml("personaConclusion",COPY.personaConclusion);
+  setText("hardPanelTitle",COPY.hardPanelTitle);
+  setHtml("hardKv",COPY.hardKv.map(k=>`<div class="kv"><span class="k">${k[0]}</span><span class="v">${k[1]}</span></div>`).join(""));
+  setText("salPanelTitle",COPY.salPanelTitle);
+  setText("salNote",COPY.salNote);
+  setText("geoPanelTitle",COPY.geoPanelTitle);
+  setHtml("geoLeft",COPY.geoLeft.map(x=>`<li>${x}</li>`).join(""));
+  setHtml("geoRight",COPY.geoRight.map(x=>`<li>${x}</li>`).join(""));
+  setText("s3desc","");setHtml("s3desc",COPY.s3desc);
+  setHtml("legend",COPY.legend.map(l=>`<span><i style="background:${l[0]}"></i>${l[1]}</span>`).join(""));
+  setText("layoutNote",COPY.layoutNote);
+  setText("eviPanelTitle",COPY.eviPanelTitle);
+  setText("abilityPanelTitle",COPY.abilityPanelTitle);
+  setHtml("finalConclusion",COPY.finalConclusion);
+  setHtml("footerBox",COPY.footer);
+}
+
+const JOBS=DATA.JOBS, META=DATA.META, TRK_CLS=DATA.TRK_CLS, CFG=DATA.CFG, LAYERS=DATA.LAYERS;
+
+/* ============ 渲染：概览 ============ */
+document.getElementById("metaCount").textContent=JOBS.length;
+document.getElementById("c1").textContent=JOBS.length;
+document.getElementById("c2").textContent=CFG.salaryBand;
+const bachelor=JOBS.filter(j=>!/不限|大专|高中|中专/.test(j.edu)).length;
+document.getElementById("c3").textContent=Math.round(bachelor/JOBS.length*100)+"%";
+const geoN=JOBS.filter(j=>j.city.indexOf(CFG.geoKey)>=0).length;
+document.getElementById("c4").textContent=Math.round(geoN/JOBS.length*100)+"%";
+
+/* ============ 渲染：筛选器 ============ */
+function fillSelect(id,key){
+  const s=document.getElementById(id);const vals=[...new Set(JOBS.map(j=>j[key]))];
+  vals.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o)});
+}
+fillSelect("fTrack","trk");fillSelect("fLevel","lvl");fillSelect("fCity","city");
+
+/* ============ 可搜索下拉：分类 / 城市 ============ */
+function makeSearchable(selId,txtId,menuId,placeHolder){
+  const sel=document.getElementById(selId),txt=document.getElementById(txtId),menu=document.getElementById(menuId);
+  const opts=[...sel.options].map(o=>({v:o.value,t:o.textContent}));
+  let active=-1, open=false;
+  const norm=x=>String(x).toLowerCase();
+  function draw(q){
+    menu.innerHTML="";active=-1;
+    const list=opts.filter(o=>!q||norm(o.t).indexOf(norm(q))>=0);
+    if(!list.length){const d=document.createElement("div");d.className="combo-empty";d.textContent="无匹配项";menu.appendChild(d);return list;}
+    list.forEach(o=>{const d=document.createElement("div");d.className="combo-item";d.textContent=o.t;d.setAttribute("data-v",o.v);
+      d.onclick=()=>pick(o);d.onmouseenter=()=>{[...menu.children].forEach(n=>n.classList&&n.classList.remove("active"));d.classList&&d.classList.add("active");active=list.indexOf(o)};
+      menu.appendChild(d)});
+    return list;
+  }
+  function pick(o){
+    sel.value=o.v;
+    txt.value=o.t==="全部"?"":o.t;
+    txt.placeholder=o.t==="全部"?placeHolder:o.t;
+    close();renderTable();
+  }
+  function open_(){menu.classList&&menu.classList.add("open");open=true;draw("");}
+  function close(){menu.classList&&menu.classList.remove("open");open=false;active=-1;}
+  txt.addEventListener("focus",open_);
+  txt.addEventListener("input",()=>{if(!open){menu.classList&&menu.classList.add("open");open=true;}draw(txt.value.trim());});
+  txt.addEventListener("keydown",e=>{
+    const items=[...menu.children].filter(n=>n.getAttribute&&n.getAttribute("data-v")!==null);
+    if(!items.length)return;
+    if(e.key==="ArrowDown"){e.preventDefault&&e.preventDefault();active=Math.min(active+1,items.length-1)}
+    else if(e.key==="ArrowUp"){e.preventDefault&&e.preventDefault();active=Math.max(active-1,0)}
+    else if(e.key==="Enter"){e.preventDefault&&e.preventDefault();if(active>=0&&items[active])pick({v:items[active].getAttribute("data-v"),t:items[active].textContent});return}
+    else if(e.key==="Escape"){close();txt.blur&&txt.blur();return}
+    items.forEach((n,i)=>n.classList&&n.classList.toggle("active",i===active));
+  });
+  document.addEventListener("click",e=>{if(open&&e.target!==txt&&!(menu.contains&&menu.contains(e.target))&&e.target!==menu)close();});
+  txt.addEventListener("blur",()=>{setTimeout(()=>close(),120)});
+}
+makeSearchable("fTrack","fTrackText","menuTrack","全部（可搜索）");
+makeSearchable("fCity","fCityText","menuCity","全部（可搜索）");
+
+/* ============ 渲染：表格 ============ */
+function renderTable(){
+  const ft=document.getElementById("fTrack").value,fl=document.getElementById("fLevel").value,fc=document.getElementById("fCity").value;
+  const rows=JOBS.filter(j=>(!ft||j.trk===ft)&&(!fl||j.lvl===fl)&&(!fc||j.city.indexOf(fc)>=0));
+  const tb=document.getElementById("tbody");tb.innerHTML="";
+  rows.forEach((j,i)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${i+1}</td><td class="co">${j.co}</td><td class="ttl">${j.ttl}</td>
+      <td><span class="trk ${TRK_CLS[j.trk]||'t1'}">${j.trk}</span></td>
+      <td class="sal">${j.sal}</td><td>${j.exp}</td><td>${j.edu}</td><td>${j.city}</td>
+      <td>${j.plat}</td><td><a class="lnk" href="${j.url}" target="_blank" rel="noopener">查看 ↗</a></td>`;
+    const dr=document.createElement("tr");dr.className="detail";dr.style.display="none";
+    const tags=j.tags.map(t=>`<span class="tag">${t}</span>`).join("");
+    dr.innerHTML=`<td colspan="${COPY.thead.length}"><div class="detail-inner">
+      <div><h4>岗位介绍 / 职责</h4><p>${j.intro}</p></div>
+      <div><h4>岗位要求</h4><p>${j.req}</p></div>
+      <div style="grid-column:1/-1"><h4>能力标签</h4>${tags}
+        <span class="pill">层级：${j.lvl}</span><span class="pill">来源：${j.plat}</span></div>
+      </div></td>`;
+    tr.onclick=()=>{const open=dr.style.display==="none";dr.style.display=open?"table-row":"none";tr.classList.toggle("open",open)};
+    tb.appendChild(tr);tb.appendChild(dr);
+  });
+  document.getElementById("tblCount").textContent=`显示 ${rows.length} / ${JOBS.length} 条`;
+}
+["fTrack","fLevel","fCity"].forEach(id=>document.getElementById(id).addEventListener("change",renderTable));
+renderTable();
+
+/* ============ 渲染：用户画像 ============ */
+document.getElementById("salaryBars").innerHTML=DATA.salData.map(d=>`
+  <div class="bar-row"><span class="bl">${d[0]}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${d[2]}%"></div></div>
+    <span class="bv" style="width:auto;font-size:11px;margin-left:6px">${d[1]}</span></div>`).join("");
+document.getElementById("personaCards").innerHTML=DATA.personas.map(p=>`
+  <div class="persona"><div class="ph"><div class="ic" style="background:${p.bg}">${p.ic}</div>
+    <div><h3>${p.name}</h3><div class="role">${p.role}</div></div></div>
+    ${p.kv.map(k=>`<div class="kv"><span class="k">${k[0]}</span><span class="v">${k[1]}</span></div>`).join("")}
+    <ul class="bullets">${p.bul.map(b=>`<li>${b}</li>`).join("")}</ul>
+  </div>`).join("");
+
+/* ============ 渲染：三层气泡（频次驱动，可迁移性分层） ============ */
+const freq={};
+JOBS.forEach(j=>j.tags.forEach(t=>freq[t]=(freq[t]||0)+1));
+const items=Object.keys(freq).map(k=>({name:k,count:freq[k],domain:META[k][0],color:META[k][1]})).sort((a,b)=>b.count-a.count);
+document.getElementById("layers").innerHTML=LAYERS.map(L=>`
+  <div class="layer-block"${L.box==="bubbleGen"?"":' style="margin-top:26px"'}>
+    <div class="layer-head"><span class="layer-badge b${LAYERS.indexOf(L)+1}">${L.label}</span><b>${L.label.replace(/^.*·\s*/,"")}</b><span class="layer-sub">${L.sub}</span></div>
+    <div id="${L.box}" class="bubble-zone"></div>
+  </div>`).join("");
+function layoutAndRender(list,boxId,H){
+  const W=1160,cx=W/2,cy=H/2;
+  list.forEach(b=>b.r=16+b.count*1.7);
+  const placed=[];
+  list.forEach((b,idx)=>{
+    if(idx===0){b.x=cx;b.y=cy;placed.push(b);return}
+    let found=false;
+    for(let t=0;t<6000&&!found;t++){
+      const ang=t*0.6,rad=Math.sqrt(t)*9;
+      const x=cx+Math.cos(ang)*rad,y=cy+Math.sin(ang)*rad;
+      if(x-b.r<8||x+b.r>W-8||y-b.r<8||y+b.r>H-8)continue;
+      let ok=true;
+      for(const p of placed){if(Math.hypot(x-p.x,y-p.y)<b.r+p.r+5){ok=false;break}}
+      if(ok){b.x=x;b.y=y;found=true;placed.push(b)}
+    }
+    if(!found){b.x=cx;b.y=cy;placed.push(b)}
+  });
+  const box=document.getElementById(boxId);
+  box.style.height=H+"px";
+  list.forEach(b=>{
+    const d=document.createElement("div");d.className="bub";
+    d.style.left=b.x+"px";d.style.top=b.y+"px";
+    d.style.width=d.style.height=(b.r*2)+"px";
+    d.style.background=b.color;
+    const fs=Math.max(10,Math.min(15,b.r*0.32));
+    d.innerHTML=`<div class="bt" style="font-size:${fs}px">${b.name.replace(/^[PTEC]/,"")}</div><div class="bn">${b.count} 次</div>`;
+    d.title=`${b.name}｜${b.domain}｜出现 ${b.count} / ${JOBS.length} 条（${Math.round(b.count/JOBS.length*100)}%）`;
+    box.appendChild(d);
+  });
+}
+LAYERS.forEach(L=>layoutAndRender(items.filter(i=>L.domains.indexOf(i.domain)>=0),L.box,L.h));
+
+/* ============ 渲染：能力分层结论表（三层） ============ */
+/* 域名与前缀字母从 META 动态派生：换行业只需保证标签为"前缀+能力词"编码，无需改此处 */
+const domainOrder=[...new Set(Object.values(META).map(v=>v[0]))];
+const domainMeta=domainOrder.map(dom=>{
+  const sample=Object.keys(META).find(k=>META[k][0]===dom)||"";
+  return [dom,sample.charAt(0)];
+});
+document.getElementById("abilityTable").innerHTML=LAYERS.map((L,li)=>{
+  const rows=domainMeta.filter(d=>L.domains.indexOf(d[0])>=0).map(d=>{
+    const list=items.filter(i=>i.domain===d[0]);
+    if(!list.length)return "";
+    const chips=list.map(i=>`<span class="tag" style="background:${i.color}18;color:${i.color}">${i.name.replace(/^[PTEC]/,"")} ${i.count}</span>`).join("");
+    return `<div style="padding:7px 0;border-bottom:1px dashed #F0EEE9">
+      <div style="font-size:12px;font-weight:600;margin-bottom:4px">${d[1]} · ${d[0]}</div>
+      <div>${chips}</div></div>`;
+  }).join("");
+  const c=["#2B9E7B","#3B7DD8","#8B6FC0"][li];
+  return `<div style="padding:${li===0?"2":"14"}px 0 12px">
+    <div style="font-size:13.5px;font-weight:700;color:${c};margin-bottom:3px">${L.label}</div>
+    <div style="font-size:11.5px;color:var(--text-3);margin-bottom:9px">${L.sub}</div>
+    ${rows}</div>`;
+}).join("");
+
+/* ============ 渲染：第三层加分能力正向佐证（只做正相关） ============ */
+function salaryMidK(x){
+  if(/\$/.test(x))return null;
+  let m=x.match(/(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\s*万/);if(m)return(parseFloat(m[1])+parseFloat(m[2]))/2*10/12;
+  m=x.match(/(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\s*K/i);if(m)return(parseFloat(m[1])+parseFloat(m[2]))/2;
+  return null;
+}
+const pricedJobs=JOBS.map(j=>({tags:j.tags,k:salaryMidK(j.sal),lvl:j.lvl})).filter(x=>x.k!=null);
+const HIGH_CUT=CFG.highCut;
+const HIGH_LVL=CFG.highLvl;
+const ratio=(a,f)=>a.length?a.filter(f).length/a.length:0;
+const BASE_HI=ratio(pricedJobs,x=>x.k>=HIGH_CUT);
+const BASE_EX=ratio(pricedJobs,x=>x.lvl===HIGH_LVL);
+const plusDomains=LAYERS[LAYERS.length-1].domains;
+const evi=items.filter(i=>plusDomains.indexOf(i.domain)>=0).map(i=>{
+  const w=pricedJobs.filter(x=>x.tags.includes(i.name));
+  const hi=ratio(w,x=>x.k>=HIGH_CUT), ex=ratio(w,x=>x.lvl===HIGH_LVL);
+  return {name:i.name.replace(/^[PTEC]/,"").trim(),n:w.length,hi,ex,
+          hiSig:hi>BASE_HI?hi-BASE_HI:null, exSig:ex>BASE_EX?ex-BASE_EX:null};
+}).sort((a,b)=>((b.hiSig||0)+(b.exSig||0))-((a.hiSig||0)+(a.exSig||0)));
+const maxN=Math.max(1,...evi.map(r=>r.n));
+function fillTpl(s){
+  return s.replace(/\{\{HIGH_CUT\}\}/g,HIGH_CUT)
+          .replace(/\{\{HIGH_LVL\}\}/g,HIGH_LVL)
+          .replace(/\{\{BASE_HI\}\}/g,(BASE_HI*100).toFixed(0))
+          .replace(/\{\{BASE_EX\}\}/g,(BASE_EX*100).toFixed(0))
+          .replace(/\{\{NMAX\}\}/g,maxN)
+          .replace(/\{\{N\}\}/g,pricedJobs.length);
+}
+document.getElementById("bonusEvidence").innerHTML=`
+  <div style="font-size:12.5px;color:var(--text-2);margin-bottom:10px">${fillTpl(COPY.eviLead)}</div>
+  <table class="evi-tbl"><thead><tr>
+    <th>加分能力</th><th>样本 n</th><th>${COPY.eviHiHead}<br><span style="font-weight:400;color:var(--text-3)">全体基线 ${(BASE_HI*100).toFixed(0)}%</span></th><th>${COPY.eviHighHead}<br><span style="font-weight:400;color:var(--text-3)">全体基线 ${(BASE_EX*100).toFixed(0)}%</span></th><th>正向佐证</th>
+  </tr></thead><tbody>
+  ${evi.map(r=>{
+    const hiCell=r.hiSig!=null?`<span class="evi-pos">${(r.hi*100).toFixed(0)}% <span style="font-size:10px">(+${(r.hiSig*100).toFixed(0)}pt)</span></span>`:`<span style="color:var(--text-3)">${(r.hi*100).toFixed(0)}%</span>`;
+    const exCell=r.exSig!=null?`<span class="evi-pos">${(r.ex*100).toFixed(0)}% <span style="font-size:10px">(+${(r.exSig*100).toFixed(0)}pt)</span></span>`:`<span style="color:var(--text-3)">${(r.ex*100).toFixed(0)}%</span>`;
+    const sig=r.hiSig!=null&&r.exSig!=null?'<span class="evi-badge good">高薪 + 高阶双导向</span>':r.hiSig!=null?'<span class="evi-badge good">高薪导向</span>':r.exSig!=null?'<span class="evi-badge good">高阶导向</span>':'<span class="evi-badge mix">本样本未体现</span>';
+    const small=r.n<5?' <span style="color:var(--text-3);font-weight:400">(样本小)</span>':"";
+    return `<tr><td class="evi-name">${r.name}${small}</td><td>${r.n}</td><td>${hiCell}</td><td>${exCell}</td><td>${sig}</td></tr>`;
+  }).join("")}
+  </tbody></table>
+  <div class="note" style="margin-top:14px">${fillTpl(COPY.eviNote)}</div>`;
+
+/* ============ 注入全部静态文案 ============ */
+renderCopy();
+</script>
+</body>
+</html>
