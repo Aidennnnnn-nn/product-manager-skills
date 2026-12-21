@@ -9,9 +9,9 @@
 | Skill | 版本 | 用途 |
 | --- | --- | --- |
 | `product-work-standards` | V1.0.0 | 区分个人标准、项目规范和当前任务要求，并路由到适用的专项 Skill |
-| `pm-execution-create-prd` | V1.0.1 | 创建、补写和评审可进入原型、研发与验收评审的中文功能型 PRD |
+| `pm-execution-create-prd` | V1.0.2 | 创建、补写和评审可进入原型、研发与验收评审的中文功能型 PRD |
 | `pm-execution-write-manual` | V1.0.0 | 为已上线功能撰写面向使用者的中文功能说明文档，以实际界面为事实源，只写主流程与字段用途 |
-| `pm-prototype-workflow` | V1.1.0 | 以 HTML 为设计源完成 UI、交互、状态覆盖和可编辑 Figma 原型交付 |
+| `pm-prototype-workflow` | V1.1.1 | 以 HTML 为设计源完成 UI、交互、状态覆盖和可编辑 Figma 原型交付 |
 | `pm-research-industry-market` | V1.0.0 | 按固定 11 章骨架产出带 SVG 图表的行业与市场调研报告，纯行业视角 |
 | `pm-research-tech-knowledge` | V1.1.0 | 按固定 8 章骨架产出技术知识调研报告，含技术总览海报首图与链路流程图 |
 | `pm-research-user-interview` | V1.0.0 | 按八节结构整理用户访谈大纲，覆盖目标、对象、方式、内容与终止条件 |

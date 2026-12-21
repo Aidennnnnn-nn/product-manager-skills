@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN" data-prototype-strict>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内嵌页面标准框架样例</title>
+<style>
+  :root {
+    --canvas: #f5f6f8;
+    --ink: #090e1d;
+    --muted: #5b6472;
+    --brand: #ff323a;
+    --line: #e3e5ea;
+    --line-soft: #ececf0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #f3f5f7;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+  }
+  /* ---------- 评审画布与场景卡 ---------- */
+  .board { width: 2240px; margin: 0 auto; padding: 24px 0 72px; }
+  .board-head { padding: 0 24px 20px; }
+  .board-head nav { color: var(--muted); font-size: 13px; line-height: 20px; }
+  .board-head h1 { margin: 6px 0 0; font-size: 24px; line-height: 32px; }
+  .row { display: flex; gap: 24px; width: 2240px; padding: 0 24px; overflow-x: auto; align-items: flex-start; }
+  .scene {
+    flex: 0 0 auto;
+    width: 1440px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px #e3e8ef, 0 8px 24px rgba(16, 26, 44, .06);
+    overflow: hidden;
+  }
+  .scene-head {
+    min-height: 70px;
+    padding: 12px 16px 13px;
+    background: #f8f9fb;
+    border-bottom: 1px solid #eaeeF3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .scene-head h2 { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; }
+  .scene-head p { margin: 0; font-size: 12px; line-height: 17px; color: var(--muted); }
+  .scene-canvas { padding: 0; }
+
+  /* ---------- 壳层（锁定，来源页与内嵌页共用同一份结构） ---------- */
+  .app {
+    width: 1440px;
+    height: 900px;
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+    overflow: hidden;
+  }
+  .topbar {
+    flex: 0 0 49px;
+    height: 49px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+  }
+  .brand { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .topbar-tools { display: flex; align-items: center; gap: 16px; }
+  .topbar-link { color: var(--muted); font-size: 13px; }
+  .avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .app-body { display: flex; flex: 1 1 auto; min-height: 0; height: 851px; }
+  .rail {
+    flex: 0 0 240px; width: 240px;
+    padding: 12px 8px;
+    background: #fff;
+    border-right: 1px solid #eee;
+  }
+  .rail-item {
+    display: flex; align-items: center;
+    height: 40px; padding: 0 12px;
+    border-radius: 8px;
+    color: #3a4252;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .rail-item.active { background: #fff0f1; color: var(--brand); font-weight: 600; }
+  .workspace { flex: 1 1 auto; min-width: 0; height: 851px; background: var(--canvas); }
+
+  /* ---------- 通用按钮 ---------- */
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 14px;
+    border: 1px solid #d9dde4; border-radius: 8px;
+    background: #fff; color: var(--ink);
+    font-size: 14px; font-family: inherit;
+    cursor: pointer; white-space: nowrap;
+  }
+  .button .icon { width: 16px; height: 16px; }
+  .button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .button:disabled { background: #eef0f3; border-color: #eef0f3; color: #9aa1ad; cursor: not-allowed; }
+
+  /* ---------- 来源列表页（1a） ---------- */
+  .list-page { display: flex; flex-direction: column; height: 100%; padding: 16px 24px 24px; }
+  .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .list-head h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+  .list-card {
+    flex: 1 1 auto; min-height: 0;
+    background: #fff; border: 1px solid var(--line-soft); border-radius: 12px;
+    padding: 0 20px; overflow: hidden;
+  }
+  .list-card table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .list-card th {
+    height: 44px; padding: 0 8px;
+    text-align: left; font-size: 13px; font-weight: 500; color: var(--muted);
+    border-bottom: 1px solid #f0f1f4;
+  }
+  .list-card td { height: 50px; padding: 0 8px; font-size: 13px; border-bottom: 1px solid #f0f1f4; }
+  .tag {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+    border-radius: 4px; background: #f1f3f6; color: #3a4252; font-size: 12px;
+  }
+
+  /* ---------- 内嵌页帧（1b / 1c） ---------- */
+  .embed-page { display: flex; flex-direction: column; height: 100%; padding: 16px 24px 24px; }
+  .embed-backrow { display: flex; align-items: center; height: 26px; }
+  .embed-back {
+    display: inline-flex; align-items: center; gap: 12px;
+    color: var(--ink); font-size: 18px; line-height: 26px; font-weight: 600;
+    text-decoration: none;
+  }
+  .embed-back:hover { color: var(--brand); }
+  .embed-back .icon { width: 14px; height: 14px; }
+  .embed-tabs {
+    display: flex; gap: 28px; height: 38px;
+    margin: 12px 0 14px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .embed-tab {
+    position: relative; border: 0; background: none; padding: 0;
+    color: var(--muted); font-size: 14px; line-height: 22px; font-family: inherit;
+    cursor: pointer;
+  }
+  .embed-tab.active { color: var(--brand); font-weight: 600; }
+  .embed-tab.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; background: var(--brand);
+  }
+  .embed-tab:focus-visible { outline: 2px solid rgba(255, 50, 58, .35); outline-offset: 2px; border-radius: 4px; }
+  .embed-card {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column;
+    background: #fff; border: 1px solid var(--line-soft); border-radius: 12px;
+    padding: 24px 28px 22px;
+  }
+  .embed-card-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .embed-section-title { margin: 0 0 14px; font-size: 16px; line-height: 24px; font-weight: 600; }
+  .radio-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .radio-card {
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    height: 72px; padding: 0 16px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; cursor: pointer;
+  }
+  .radio-card:has(input:checked) { border-color: var(--brand); }
+  .radio-card input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .radio-card-mark {
+    flex: 0 0 auto; width: 16px; height: 16px;
+    border: 1px solid #c9ced6; border-radius: 50%;
+    background: #fff; display: grid; place-items: center;
+  }
+  .radio-card-mark .icon { width: 12px; height: 12px; color: #fff; opacity: 0; }
+  .radio-card input:checked + .radio-card-mark { background: var(--brand); border-color: var(--brand); }
+  .radio-card input:checked + .radio-card-mark .icon { opacity: 1; }
+  .radio-card:has(input:focus-visible) { outline: 2px solid rgba(255, 50, 58, .35); outline-offset: 1px; }
+  .radio-card-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .radio-card-copy b { font-size: 14px; line-height: 20px; font-weight: 600; }
+  .radio-card-copy span { font-size: 12px; line-height: 17px; color: var(--muted); }
+  .embed-card-foot { display: flex; justify-content: center; gap: 12px; padding-top: 22px; }
+  .embed-card-foot .button { min-width: 84px; }
+</style>
+</head>
+<body>
+<main class="board">
+  <header class="board-head">
+    <nav aria-label="当前位置">应用平台 / 应用管理 / 内嵌页面</nav>
+    <h1>内嵌页面标准框架样例</h1>
+  </header>
+
+  <div class="row">
+    <!-- 1a 来源列表页：入口 -->
+    <article class="scene" id="scene-1a">
+      <header class="scene-head">
+        <h2>1a · 应用列表</h2>
+        <p>入口：菜单「应用管理」；点击「新建应用」进入内嵌页 1b。</p>
+      </header>
+      <div class="scene-canvas">
+        <section class="app" aria-label="应用列表页面">
+          <header class="topbar">
+            <span class="brand">应用平台</span>
+            <div class="topbar-tools"><span class="avatar" aria-hidden="true">A</span></div>
+          </header>
+          <div class="app-body">
+            <aside class="rail" aria-label="主导航">
+              <nav>
+                <a class="rail-item" href="#scene-1a">概览</a>
+                <a class="rail-item active" href="#scene-1a" aria-current="page">应用管理</a>
+                <a class="rail-item" href="#scene-1a">成员</a>
+              </nav>
+            </aside>
+            <main class="workspace" aria-label="内容工作区">
+              <div class="list-page">
+                <header class="list-head">
+                  <h2>应用管理</h2>
+                  <button class="button primary" type="button">
+                    <svg class="icon" data-icon="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>新建应用
+                  </button>
+                </header>
+                <div class="list-card">
+                  <table>
+                    <thead>
+                      <tr><th style="width:44%">应用名称</th><th style="width:24%">接入方式</th><th style="width:32%">状态</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>示例应用 A</td><td>本地镜像</td><td><span class="tag">运行中</span></td></tr>
+                      <tr><td>示例应用 B</td><td>远程服务</td><td><span class="tag">运行中</span></td></tr>
+                      <tr><td>示例应用 C</td><td>命令启动</td><td><span class="tag">草稿</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </main>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <!-- 1b 内嵌页 · 初始态 -->
+    <article class="scene" id="scene-1b">
+      <header class="scene-head">
+        <h2>1b · 创建应用 · 未选择接入方式</h2>
+        <p>入口：1a 点击「新建应用」；顶部壳层与菜单选中态不变，内容槽整块替换；未选择时「下一步」禁用。</p>
+      </header>
+      <div class="scene-canvas">
+        <section class="app" aria-label="创建应用页面 · 初始态">
+          <header class="topbar">
+            <span class="brand">应用平台</span>
+            <div class="topbar-tools"><span class="avatar" aria-hidden="true">A</span></div>
+          </header>
+          <div class="app-body">
+            <aside class="rail" aria-label="主导航">
+              <nav>
+                <a class="rail-item" href="#scene-1a">概览</a>
+                <a class="rail-item active" href="#scene-1a" aria-current="page">应用管理</a>
+                <a class="rail-item" href="#scene-1a">成员</a>
+              </nav>
+            </aside>
+            <main class="workspace" aria-label="内容工作区">
+              <div class="embed-page">
+                <div class="embed-backrow">
+                  <a class="embed-back" href="#scene-1a" aria-label="返回应用列表">
+                    <svg class="icon" data-icon="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    <span>创建应用</span>
+                  </a>
+                </div>
+                <div class="embed-tabs" role="tablist" aria-label="创建步骤">
+                  <button class="embed-tab active" type="button" role="tab" aria-selected="true">接入配置</button>
+                  <button class="embed-tab" type="button" role="tab" aria-selected="false">测试与信息</button>
+                </div>
+                <div class="embed-card">
+                  <div class="embed-card-body">
+                    <h3 class="embed-section-title">接入方式</h3>
+                    <div class="radio-cards" role="radiogroup" aria-label="接入方式">
+                      <label class="radio-card">
+                        <input type="radio" name="method-1b" value="image">
+                        <span class="radio-card-mark" aria-hidden="true"><svg class="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <span class="radio-card-copy"><b>本地镜像</b><span>使用已有镜像接入</span></span>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="method-1b" value="remote">
+                        <span class="radio-card-mark" aria-hidden="true"><svg class="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <span class="radio-card-copy"><b>远程服务</b><span>通过调用入口地址接入</span></span>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="method-1b" value="command">
+                        <span class="radio-card-mark" aria-hidden="true"><svg class="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <span class="radio-card-copy"><b>命令启动</b><span>通过命令启动进程接入</span></span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="embed-card-foot">
+                    <button class="button" type="button">取消</button>
+                    <button class="button primary" type="button" disabled>下一步</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <!-- 1c 内嵌页 · 已选择接入方式 -->
+    <article class="scene" id="scene-1c">
+      <header class="scene-head">
+        <h2>1c · 创建应用 · 已选择接入方式</h2>
+        <p>在 1b 选择任一接入方式后，「下一步」可用；返回链接指回来源屏 1a。</p>
+      </header>
+      <div class="scene-canvas">
+        <section class="app" aria-label="创建应用页面 · 已选择接入方式">
+          <header class="topbar">
+            <span class="brand">应用平台</span>
+            <div class="topbar-tools"><span class="avatar" aria-hidden="true">A</span></div>
+          </header>
+          <div class="app-body">
+            <aside class="rail" aria-label="主导航">
+              <nav>
+                <a class="rail-item" href="#scene-1a">概览</a>
+                <a class="rail-item active" href="#scene-1a" aria-current="page">应用管理</a>
+                <a class="rail-item" href="#scene-1a">成员</a>
+              </nav>
+            </aside>
+            <main class="workspace" aria-label="内容工作区">
+              <div class="embed-page">
+                <div class="embed-backrow">
+                  <a class="embed-back" href="#scene-1a" aria-label="返回应用列表">
+                    <svg class="icon" data-icon="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    <span>创建应用</span>
+                  </a>
+                </div>
+                <div class="embed-tabs" role="tablist" aria-label="创建步骤">
+                  <button class="embed-tab active" type="button" role="tab" aria-selected="true">接入配置</button>
+                  <button class="embed-tab" type="button" role="tab" aria-selected="false">测试与信息</button>
+                </div>
+                <div class="embed-card">
+                  <div class="embed-card-body">
+                    <h3 class="embed-section-title">接入方式</h3>
+                    <div class="radio-cards" role="radiogroup" aria-label="接入方式">
+                      <label class="radio-card">
+                        <input type="radio" name="method-1c" value="image" checked>
+                        <span class="radio-card-mark" aria-hidden="true"><svg class="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <span class="radio-card-copy"><b>本地镜像</b><span>使用已有镜像接入</span></span>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="method-1c" value="remote">
+                        <span class="radio-card-mark" aria-hidden="true"><svg class="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <span class="radio-card-copy"><b>远程服务</b><span>通过调用入口地址接入</span></span>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="method-1c" value="command">
+                        <span class="radio-card-mark" aria-hidden="true"><svg class="icon" data-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                        <span class="radio-card-copy"><b>命令启动</b><span>通过命令启动进程接入</span></span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="embed-card-foot">
+                    <button class="button" type="button">取消</button>
+                    <button class="button primary" type="button">下一步</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</main>
+<!-- 图标：Lucide 1.67.0（ISC），https://lucide.dev -->
+</body>
+</html>

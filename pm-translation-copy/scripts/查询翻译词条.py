@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 
-DATA_PATH = Path(__file__).resolve().parents[1] / "references" / "翻译平台词条数据_2026-12-08.csv.gz"
+DATA_PATH = Path(__file__).resolve().parents[1] / "references" / "翻译平台词条数据_2026-12-19.csv.gz"
 PLACEHOLDER_RE = re.compile(r"\{\{[^{}]+\}\}|\{[^{}]+\}|%\d+|%(?:s|d|i|f|@)|%[A-Za-z0-9\u4e00-\u9fff_-]+%")
 
 
