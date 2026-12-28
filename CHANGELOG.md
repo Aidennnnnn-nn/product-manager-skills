@@ -1,5 +1,12 @@
 # 版本记录
 
+## 2026-12-28 · 同步产品工作流 Skill（内容维护，未升版）
+
+- 更新 `pm-execution-create-prd`（版本号保持 `V1.0.2`）：新增三份标准版/精简版共用清单 `assets/操作场景清单.md`、`assets/字段校验场景清单.md`、`assets/功能与交互说明场景清单.md`（合并 12-26「统一字段表与校验场景」「操作说明四项结构」「功能与交互说明场景规范」「新增与注册按实际流程分节」与 12-27「管理类功能按场景分节」）；SKILL.md 新增「功能与交互说明」「字段介绍与校验」「操作说明」三节，字段表统一为固定八列，精简版第 4 章改为按功能场景分节（列表、新增注册等），标准版 6.x.5 改为引用场景清单，`assets/标准产品需求文档框架.md`、`assets/精简产品需求文档框架.md` 与 CHANGELOG 同步。
+- 更新 `pm-translation-copy`：SKILL.md 版本 `V1.2.6 → V1.2.11`（飞书表格 ID 与「需求池登记规则」整节按源原样同步）；词条快照由 `2026-12-19` 换为最新 `2026-12-26`（48,142 条唯一 key、25 个语言代码、11 个适用平台、9 个分组），`scripts/查询翻译词条.py` 数据路径同步；旧 `2026-12-19` 快照从当前文件树删除（历史提交可查）。
+- 其余 7 个 Skill（`product-work-standards`、`pm-execution-write-manual`、`pm-prototype-workflow`、`pm-research-industry-market`、`pm-research-tech-knowledge`、`pm-research-user-interview`、`pm-job-research`）内容无变更。
+- 本次不含 `prompt-writing`（远端保持现状）；`.DS_Store`、`改前` 快照、`备份/` 目录未带入仓库；`README.md`、`VERSION` 不改，未新增/删除 Skill 目录，不打 Tag、不发 Release。
+
 ## 2026-12-21 · 同步产品工作流 Skill（内容维护，未升版）
 
 - 更新 `product-work-standards`：同步 12-19「详细需求表格输出前增加可视化对齐」——落表前先在可视化窗口按目标表列口径逐列输出需求卡片（左列字段口径说明、右列起草内容），用户确认后再写表；CHANGELOG 与 SKILL.md 同步。
